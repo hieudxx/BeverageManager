@@ -706,11 +706,11 @@ public class BanHangView extends JFrame {
                 JPanel pnlMa = new JPanel(new BorderLayout(5, 0));
                 pnlMa.setOpaque(false);
 
-                lblMaHoaDon = new JLabel("Vui lòng tạo!");
+                lblMaHoaDon = new JLabel("Vui lòng tạo hóa đơn!");
                 lblMaHoaDon.setForeground(Color.RED);
                 lblMaHoaDon.setPreferredSize(new Dimension(150, 25));
 
-                JButton btnTaoHD = createYellowBtn("Tạo");
+                JButton btnTaoHD = createYellowBtn("Tạo hóa đơn");
 
                 btnTaoHD.addActionListener(e -> {
                     taoHoaDonMoi();
