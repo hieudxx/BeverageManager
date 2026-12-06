@@ -2,6 +2,7 @@ package Repositories.impl;
 
 import DomainModels.NhanVien;
 import Utilities.JDBC_Helper;
+import Utilities.PasswordUtil;
 import ViewModels.NhanVienViewModel;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -46,20 +47,29 @@ public class NhanVienResImpl implements NhanVienRepository {
             return false;
         } else {
             String sql = "insert into NhanVien(ma_nhan_vien, ten_dang_nhap, mat_khau, ho_ten, vai_tro, trang_thai_lam_viec) values (?,?,?,?,?,?)";
-            JDBC_Helper.updateTongQuat(sql, nv.getMaNhanVien(), nv.getTenDangNhap(), nv.getMatKhau(), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai());
+            JDBC_Helper.updateTongQuat(sql, nv.getMaNhanVien(), nv.getTenDangNhap(), PasswordUtil.hash(nv.getMatKhau()), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai());
             return true;
         }
     }
 
     @Override
     public int update(String id, NhanVien nv) {
-        String sql = "update NhanVien set ten_dang_nhap = ?, ho_ten = ?, vai_tro = ?, trang_thai_lam_viec =? where ma_nhan_vien = ? ";
-        return JDBC_Helper.updateTongQuat(sql, nv.getTenDangNhap(), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai(), id);
+        String matKhau = nv.getMatKhau();
+        // Để trống mật khẩu = giữ nguyên mật khẩu cũ, không ghi đè cột mat_khau
+        if (matKhau == null || matKhau.isEmpty()) {
+            String sql = "update NhanVien set ten_dang_nhap = ?, ho_ten = ?, vai_tro = ?, trang_thai_lam_viec = ? where ma_nhan_vien = ? ";
+            return JDBC_Helper.updateTongQuat(sql, nv.getTenDangNhap(), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai(), id);
+        }
+        // Có nhập mật khẩu mới thì băm rồi mới lưu
+        String sql = "update NhanVien set ten_dang_nhap = ?, mat_khau = ?, ho_ten = ?, vai_tro = ?, trang_thai_lam_viec = ? where ma_nhan_vien = ? ";
+        return JDBC_Helper.updateTongQuat(sql, nv.getTenDangNhap(), PasswordUtil.hash(matKhau), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai(), id);
     }
 
     @Override
     public int delete(String id) {
-        String sql = "delete from NhanVien where ma_nhan_vien = ?";
+        // Xóa mềm: chuyển sang "Đã nghỉ" (trang_thai_lam_viec = 0) thay vì DELETE,
+        // vì nhân viên đã có hóa đơn (khóa ngoại) không thể xóa cứng và cần giữ lịch sử.
+        String sql = "update NhanVien set trang_thai_lam_viec = 0 where ma_nhan_vien = ?";
         return JDBC_Helper.updateTongQuat(sql, id);
     }
 
