@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Services.impl;
 
 import DomainModels.SanPham;
@@ -12,10 +8,6 @@ import java.util.List;
 import Repositories.SanPhamRepository;
 import Services.SanPhamService;
 
-/**
- *
- * @author admin
- */
 public class SanPhamServiceImpl implements SanPhamService {
 
     private SanPhamRepository spRep = new SanPhamRepositoryImpl();

@@ -43,7 +43,7 @@ public class NhanVienView extends JFrame {
         setLayout(new BorderLayout(0, 0));
         getContentPane().setBackground(COLOR_BG_MAIN);
 
-        // --- SIDEBAR ---
+        
         add(createSidebar(), BorderLayout.WEST);
 
         JPanel main = new JPanel(new BorderLayout());
@@ -66,7 +66,7 @@ public class NhanVienView extends JFrame {
         title.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
         topMain.add(title);
 
-        // --- FORM INPUT ---
+        
         JPanel formContainer = new JPanel(new GridBagLayout());
         formContainer.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -75,11 +75,14 @@ public class NhanVienView extends JFrame {
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-        formContainer.add(new JLabel("Mã NV:"), gbc);
+        JLabel lblMaNV = new JLabel("Mã NV:");
+        lblMaNV.setVisible(false);
+        formContainer.add(lblMaNV, gbc);
         gbc.gridx = 1;
         txtMaNV = new JTextField(25);
         txtMaNV.setEditable(false);
         txtMaNV.setBackground(new Color(230, 230, 230));
+        txtMaNV.setVisible(false);
         formContainer.add(txtMaNV, gbc);
 
         gbc.gridx = 0;
@@ -98,10 +101,11 @@ public class NhanVienView extends JFrame {
 
         gbc.gridx = 2;
         gbc.gridy = 0;
-        formContainer.add(new JLabel("Họ tên:"), gbc);
+        
         gbc.gridx = 3;
         txtHoTen = new JTextField(25);
-        formContainer.add(txtHoTen, gbc);
+        
+        
 
         gbc.gridx = 2;
         gbc.gridy = 1;
@@ -119,12 +123,24 @@ public class NhanVienView extends JFrame {
 
         topMain.add(formContainer);
 
+        
+        
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 1;
+        formContainer.add(new JLabel("Họ tên:"), gbc);
+        gbc.gridx = 1;
+        gbc.gridwidth = 3;
+        formContainer.add(txtHoTen, gbc);
+        gbc.gridwidth = 1;
+        
+
         JPanel pnlButtons = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 10));
         pnlButtons.setOpaque(false);
 
         btnThem = btn("Thêm");
         btnSua = btn("Sửa");
-        btnXoa = btn("Cho nghỉ");
+        btnXoa = btn("Xóa");
         btnReset = btn("Reset");
 
         pnlButtons.add(btnThem);
@@ -220,7 +236,7 @@ public class NhanVienView extends JFrame {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
         int y = 1;
         for (String m : menu) {
             JButton btn = new JButton(m);
@@ -261,6 +277,14 @@ public class NhanVienView extends JFrame {
                         new KhachHangView().setVisible(true);
                         this.dispose();
                         break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Thống kê":
                         new ThongKeView().setVisible(true);
                         this.dispose();
@@ -279,7 +303,7 @@ public class NhanVienView extends JFrame {
         g.weighty = 1.0;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("🚪 Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setPreferredSize(new Dimension(200, 60));
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
@@ -287,9 +311,12 @@ public class NhanVienView extends JFrame {
         btnExit.setFocusPainted(false);
         btnExit.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
         btnExit.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn thoát?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
 
@@ -329,8 +356,9 @@ public class NhanVienView extends JFrame {
 
     private JButton btn(String t) {
         JButton b = new JButton(t);
-        b.setPreferredSize(new Dimension(100, 40));
-        b.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        b.setBackground(new Color(255, 215, 0));
+        
+        
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return b;
     }
@@ -357,7 +385,7 @@ public class NhanVienView extends JFrame {
         }
     }
 
-    // Đổi trạng thái (true/false) thành chữ hiển thị; renderer cột 4 dựa vào chữ này để tô màu
+    
     private String trangThaiText(boolean dangLam) {
         return dangLam ? "Đang làm" : "Đã nghỉ";
     }
@@ -391,7 +419,7 @@ public class NhanVienView extends JFrame {
                     loadDataToTable();
                     resetForm();
                 } else {
-//                    JOptionPane.showMessageDialog(this, "❌ Thêm thất bại! Mã NV hoặc tài khoản có thể đã tồn tại.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -409,10 +437,10 @@ public class NhanVienView extends JFrame {
         }
         int rows = tableNhanVien.getSelectedRow();
         if (rows >= 0) {
-            // Lấy mã NV từ chính dòng đang chọn trong bảng (đúng cả khi bảng đang lọc/tìm kiếm)
+            
             String maNv = tableModel.getValueAt(rows, 0).toString();
 
-            // Không cho tự chuyển tài khoản đang đăng nhập sang "Đã nghỉ" (tương đương tự xóa mình)
+            
             if (laTaiKhoanDangDangNhap(maNv) && cboTrangThai.getSelectedItem().toString().equals("Đã nghỉ")) {
                 JOptionPane.showMessageDialog(this,
                         "Không thể chuyển tài khoản đang đăng nhập sang trạng thái \"Đã nghỉ\"!",
@@ -431,7 +459,7 @@ public class NhanVienView extends JFrame {
         }
     }
 
-    // Xóa mềm: chuyển nhân viên sang "Đã nghỉ", không xóa khỏi DB để giữ lịch sử hóa đơn
+    
     private void xoaNhanVien() {
         int rows = tableNhanVien.getSelectedRow();
         if (rows < 0) {
@@ -442,7 +470,7 @@ public class NhanVienView extends JFrame {
         String maNv = tableModel.getValueAt(rows, 0).toString();
         String hoTen = tableModel.getValueAt(rows, 2).toString();
 
-        // Không cho xóa chính tài khoản đang đăng nhập
+        
         if (laTaiKhoanDangDangNhap(maNv)) {
             JOptionPane.showMessageDialog(this,
                     "Không thể xóa tài khoản đang đăng nhập!",
@@ -450,7 +478,7 @@ public class NhanVienView extends JFrame {
             return;
         }
 
-        // Đã nghỉ rồi thì không cần làm lại
+        
         if ("Đã nghỉ".equals(tableModel.getValueAt(rows, 4))) {
             JOptionPane.showMessageDialog(this, "Nhân viên " + hoTen + " đã ở trạng thái nghỉ việc.");
             return;
@@ -473,7 +501,7 @@ public class NhanVienView extends JFrame {
         }
     }
 
-    // Mã NV này có phải của người đang đăng nhập không (an toàn khi chưa có ai đăng nhập)
+    
     private boolean laTaiKhoanDangDangNhap(String maNv) {
         return Auth.user != null && maNv.equalsIgnoreCase(Auth.user.getMaNhanVien());
     }
@@ -555,16 +583,6 @@ public class NhanVienView extends JFrame {
         return nv;
     }
 
-//    private NhanVien convert(NhanVienViewModel vm) {
-//        NhanVien nv = new NhanVien();
-//        nv.setMaNhanVien(vm.getMaNhanVien());
-//        nv.setTenDangNhap(vm.getTenDangNhap());
-//        nv.setMatKhau(vm.getMatKhau());
-//        nv.setHoTen(vm.getHoTen());
-//        nv.setVaiTro(vm.getVaiTro());
-//        nv.setTrangThai(vm.getTrangThai().equals("Đang làm"));
-//        return nv;
-//    }
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());

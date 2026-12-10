@@ -1,27 +1,25 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Services.impl;
 
 import DomainModels.HoaDon;
+import Repositories.HoaDonRepository;
 import Repositories.impl.HoaDonRepositoryImpl;
 import Services.HoaDonService;
 import java.util.List;
-import Repositories.HoaDonRepository;
 
-/**
- *
- * @author admin
- */
-public class HoaDonServiceImpl implements HoaDonService{
-        private HoaDonRepository hoaDonRep = new HoaDonRepositoryImpl();
-    
+public class HoaDonServiceImpl implements HoaDonService {
+
+    private final HoaDonRepository hoaDonRep = new HoaDonRepositoryImpl();
+
     @Override
     public List<HoaDon> selectByHDChoTT() {
         return hoaDonRep.selectByHDChoTT();
     }
-    
+
+    @Override
+    public List<HoaDon> selectAll() {
+        return hoaDonRep.selectAll();
+    }
+
     @Override
     public HoaDon selectByMaHD(String maHD) {
         return hoaDonRep.selectByMaHD(maHD);
@@ -40,7 +38,15 @@ public class HoaDonServiceImpl implements HoaDonService{
     @Override
     public int updateNoKH(HoaDon hd) {
         return hoaDonRep.updateNoKH(hd);
-        }
+    }
 
-    
+    @Override
+    public int thanhToan(HoaDon hd, int diemSuDung) {
+        return hoaDonRep.thanhToan(hd, diemSuDung);
+    }
+
+    @Override
+    public int hoanHoaDon(int idHoaDon) {
+        return hoaDonRep.hoanHoaDon(idHoaDon);
+    }
 }

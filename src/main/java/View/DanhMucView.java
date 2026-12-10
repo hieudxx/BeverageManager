@@ -41,8 +41,20 @@ public class DanhMucView extends JFrame {
 
         add(createSidebar(), BorderLayout.WEST);
 
-        JPanel main = new JPanel(new GridBagLayout());
+        JPanel main = new JPanel(new BorderLayout());
         main.setBackground(COLOR_BG_MAIN);
+        main.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.BLACK, 1),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)));
+        JPanel topMain = new JPanel();
+        topMain.setLayout(new BoxLayout(topMain, BoxLayout.Y_AXIS));
+        topMain.setOpaque(false);
+        JLabel title = new JLabel("Quản lý danh mục", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        topMain.add(title);
+        main.add(topMain, BorderLayout.NORTH);
         main.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Color.BLACK, 1),
                 BorderFactory.createEmptyBorder(10, 20, 10, 20)
@@ -73,7 +85,7 @@ public class DanhMucView extends JFrame {
         for (int i = 0; i < labels.length; i++) {
             JLabel lbl = new JLabel(labels[i]);
 
-            if (i == 0) {
+            if (i == 0 || i == 1) {
                 lbl.setVisible(false);
                 inputs[i].setVisible(false);
             }
@@ -106,7 +118,7 @@ public class DanhMucView extends JFrame {
         gbc.gridx = 0;
         gbc.weightx = 0.4;
         gbc.weighty = 1;
-        main.add(pnlForm, gbc);
+        topMain.add(pnlForm);
 
         JPanel pnlTable = new JPanel(new BorderLayout(10, 10));
         pnlTable.setOpaque(false);
@@ -124,7 +136,7 @@ public class DanhMucView extends JFrame {
         s.weightx = 0;
         searchPanel.add(new JLabel("Tìm mã:"), s);
 
-        txtTim.setPreferredSize(new Dimension(100, 30));
+        txtTim.setPreferredSize(new Dimension(200, 30));
         s.gridx = 1;
         s.weightx = 0;
         searchPanel.add(txtTim, s);
@@ -140,7 +152,7 @@ public class DanhMucView extends JFrame {
         wrapper.setOpaque(false);
         wrapper.add(searchPanel);
 
-        pnlTable.add(wrapper, BorderLayout.NORTH);
+        topMain.add(wrapper);
 
         model = new DefaultTableModel(
                 new String[]{"ID", "Mã", "Tên", "Trạng thái"}, 0
@@ -154,7 +166,7 @@ public class DanhMucView extends JFrame {
 
         gbc.gridx = 1;
         gbc.weightx = 0.6;
-        main.add(pnlTable, gbc);
+        main.add(pnlTable, BorderLayout.CENTER);
 
         add(main, BorderLayout.CENTER);
 
@@ -169,7 +181,8 @@ public class DanhMucView extends JFrame {
 
         btnAdd.addActionListener(e -> {
             try {
-                String ma = txtMa.getText().trim();
+                String ma = taoMaDanhMuc();
+                txtMa.setText(ma);
                 String ten = txtTen.getText().trim();
                 boolean trangThai = cboTrangThai.getSelectedItem().equals("Hiển thị");
 
@@ -178,7 +191,6 @@ public class DanhMucView extends JFrame {
                     return;
                 }
 
-                //DanhMucViewModel dm = new DanhMucViewModel();
                 DanhMuc dm = new DanhMuc();
                 dm.setMaDanhMuc(ma);
                 dm.setTenDanhMuc(ten);
@@ -292,6 +304,17 @@ public class DanhMucView extends JFrame {
         });
     }
 
+    private String taoMaDanhMuc() {
+        int max = 0;
+        for (DanhMuc dm : service.getAll()) {
+            String ma = dm.getMaDanhMuc();
+            if (ma != null && ma.matches("DM\\d+")) {
+                max = Math.max(max, Integer.parseInt(ma.substring(2)));
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "DM%03d", max + 1);
+    }
+
     private JPanel createSidebar() {
         JPanel p = new JPanel(new GridBagLayout());
         p.setBackground(COLOR_SIDEBAR);
@@ -317,7 +340,7 @@ public class DanhMucView extends JFrame {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
         int y = 1;
 
         for (String m : menu) {
@@ -341,6 +364,10 @@ public class DanhMucView extends JFrame {
                         new NhanVienView().setVisible(true);
                         this.dispose();
                         break;
+                    case "Khách hàng":
+                        new KhachHangView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Danh Mục":
                         new DanhMucView().setVisible(true);
                         this.dispose();
@@ -351,6 +378,14 @@ public class DanhMucView extends JFrame {
                         break;
                     case "Sản phẩm":
                         new SanPhamView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
                         this.dispose();
                         break;
                     case "Thống kê":
@@ -371,15 +406,18 @@ public class DanhMucView extends JFrame {
         g.weighty = 1;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
         btnExit.setFont(new Font("Arial", Font.BOLD, 14));
         btnExit.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
         btnExit.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn thoát chương trình?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
         g.gridy = y;

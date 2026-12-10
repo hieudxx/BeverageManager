@@ -1,7 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package Services.impl;
 
 import DomainModels.Size;
@@ -13,10 +10,6 @@ import Repositories.SizeRepository;
 import Services.SizeService;
 import java.util.stream.Collectors;
 
-/**
- *
- * @author ADMIN
- */
 public class SizeServiceImpl implements SizeService{
     private SizeRepository SizeRep = new SizeRepositoryImpl();
     

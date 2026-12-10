@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Repositories.impl;
 
 import DomainModels.SanPham;
@@ -21,10 +17,6 @@ import java.util.List;
 import java.sql.Connection;
 import Repositories.SizeRepository;
 
-/**
- *
- * @author ADMIN
- */
 public class SizeRepositoryImpl implements SizeRepository {
 
     private static final String GET_ALL_SQL

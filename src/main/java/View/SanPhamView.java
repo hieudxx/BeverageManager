@@ -60,16 +60,16 @@ public class SanPhamView extends JFrame {
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
         form.setBorder(new EmptyBorder(20, 20, 20, 20));
-        form.setPreferredSize(new Dimension(600, 700));
+        form.setPreferredSize(new Dimension(450, 700));
 
         GridBagConstraints f = new GridBagConstraints();
         f.insets = new Insets(10, 10, 10, 10);
         f.fill = GridBagConstraints.HORIZONTAL;
 
-        txtMa = new JTextField(25);
-        txtTen = new JTextField(25);
-        txtGia = new JTextField(25);
-        txtHinhAnh = new JTextField(25);
+        txtMa = new JTextField(20);
+        txtTen = new JTextField(20);
+        txtGia = new JTextField(20);
+        txtHinhAnh = new JTextField(20);
         txtHinhAnh.setEditable(false);
 
         JButton btnChonAnh = new JButton("Chọn ảnh");
@@ -104,7 +104,12 @@ public class SanPhamView extends JFrame {
             f.weightx = 0;
             f.gridwidth = 1;
 
-            form.add(new JLabel(labels[i]), f);
+            JLabel lbl = new JLabel(labels[i]);
+            if (i == 0) {
+                lbl.setVisible(false);
+                inputs[i].setVisible(false);
+            }
+            form.add(lbl, f);
 
             f.gridx = 1;
             f.weightx = 1;
@@ -150,7 +155,7 @@ public class SanPhamView extends JFrame {
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.weightx = 0.4;
+        gbc.weightx = 0.3;
         gbc.weighty = 1;
         main.add(form, gbc);
 
@@ -184,12 +189,24 @@ public class SanPhamView extends JFrame {
 
         table = new JTable(model);
         table.setRowHeight(25);
+        table.getColumnModel().getColumn(3).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                    boolean hasFocus, int row, int column) {
+                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                setHorizontalAlignment(SwingConstants.RIGHT);
+                setText(value instanceof Number
+                        ? String.format("%,.0f VNĐ", ((Number) value).doubleValue()).replace(",", ".")
+                        : value == null ? "" : value.toString());
+                return this;
+            }
+        });
 
         pnlTable.add(new JScrollPane(table), BorderLayout.CENTER);
 
         gbc.gridx = 1;
         gbc.gridy = 0;
-        gbc.weightx = 0.6;
+        gbc.weightx = 0.7;
         gbc.weighty = 1;
         main.add(pnlTable, gbc);
 
@@ -231,7 +248,8 @@ public class SanPhamView extends JFrame {
 
         btnAdd.addActionListener(e -> {
             try {
-                String ma = txtMa.getText().trim();
+                String ma = taoMaSanPham();
+                txtMa.setText(ma);
                 String ten = txtTen.getText().trim();
                 String giaStr = txtGia.getText().trim();
                 String path = txtHinhAnh.getText().trim();
@@ -397,7 +415,7 @@ public class SanPhamView extends JFrame {
             }
         });
         btnReset.addActionListener(e -> clearForm());
-        // search
+        
         txtTim.addKeyListener(new java.awt.event.KeyAdapter() {
             @Override
             public void keyReleased(java.awt.event.KeyEvent e) {
@@ -432,6 +450,17 @@ public class SanPhamView extends JFrame {
                 sp.isTrangThaiHienThi() ? "Đang kinh doanh" : "Ngừng kinh doanh"
             });
         }
+    }
+
+    private String taoMaSanPham() {
+        int max = 0;
+        for (SanPhamViewModel sp : service.getAll()) {
+            String ma = sp.getMaSanPham();
+            if (ma != null && ma.matches("SP\\d+")) {
+                max = Math.max(max, Integer.parseInt(ma.substring(2)));
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "SP%03d", max + 1);
     }
 
     private void showImage(String fileName) {
@@ -482,7 +511,7 @@ public class SanPhamView extends JFrame {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
         int y = 1;
 
         for (String m : menu) {
@@ -516,6 +545,18 @@ public class SanPhamView extends JFrame {
                         break;
                     case "Sản phẩm":
                         break;
+                    case "Khách hàng":
+                        new KhachHangView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Thống kê":
                         new ThongKeView().setVisible(true);
                         this.dispose();
@@ -534,15 +575,18 @@ public class SanPhamView extends JFrame {
         g.weighty = 1;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
         btnExit.setFont(new Font("Arial", Font.BOLD, 14));
         btnExit.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
         btnExit.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn thoát chương trình?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
         g.gridy = y;
@@ -554,7 +598,11 @@ public class SanPhamView extends JFrame {
 
     private JButton createYellowBtn(String text) {
         JButton b = new JButton(text);
+        Dimension sizeViewButtonSize = b.getPreferredSize();
+        
         b.setBackground(new Color(255, 215, 0));
+        b.setBorder(BorderFactory.createLineBorder(new Color(180, 140, 0), 1));
+        b.setPreferredSize(sizeViewButtonSize);
         return b;
     }
 

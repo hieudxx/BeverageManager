@@ -1,11 +1,12 @@
 package Services.impl;
 
 import DomainModels.KhachHang;
-import Repositories.impl.KhachHangResImpl;
-import ViewModels.KhachHangViewModel;
-import java.util.List;
 import Repositories.KhachHangRepository;
+import Repositories.impl.KhachHangResImpl;
 import Services.KhachHangService;
+import ViewModels.KhachHangViewModel;
+import java.math.BigDecimal;
+import java.util.List;
 
 public class KhachHangServiceImpl implements KhachHangService {
 
@@ -29,7 +30,6 @@ public class KhachHangServiceImpl implements KhachHangService {
     @Override
     public boolean delete(String ma_kh) {
         return khRes.delete(ma_kh);
-
     }
 
     @Override
@@ -37,4 +37,8 @@ public class KhachHangServiceImpl implements KhachHangService {
         return khRes.getBySdt(sdt);
     }
 
+    @Override
+    public int hoanTatThanhToan(int idKhachHang, int idHoaDon, BigDecimal tongTienSauGiam) {
+        return khRes.hoanTatThanhToan(idKhachHang, idHoaDon, tongTienSauGiam);
+    }
 }

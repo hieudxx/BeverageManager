@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Services.impl;
 
 import DomainModels.DanhMuc;
@@ -12,10 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import Services.DanhMucService;
 
-/**
- *
- * @author ADMIN
- */
 public class DanhMucServiceImpl implements DanhMucService {
 
     private DanhMucRepository DanhMucRep = new DanhMucRepositoryImpl();

@@ -1,17 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Services;
 
 import DomainModels.Size;
 import ViewModels.SizeViewModel;
 import java.util.List;
 
-/**
- *
- * @author ADMIN
- */
 public interface SizeService {
     List<SizeViewModel> getAll();
     List<SizeViewModel> search(String keyword);

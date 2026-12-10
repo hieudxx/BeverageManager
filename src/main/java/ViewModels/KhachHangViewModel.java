@@ -1,14 +1,21 @@
 package ViewModels;
 
+import java.math.BigDecimal;
+
 public class KhachHangViewModel {
-       private int id;
+
+    private int id;
     private String maKhachHang;
     private String soDienThoai;
     private String hoTen;
     private boolean trangThai;
-    
-    public KhachHangViewModel(){
-        
+    private int diemTichLuy;
+    private BigDecimal tongChiTieu = BigDecimal.ZERO;
+    private int idHangThanhVien;
+    private String tenHangThanhVien;
+    private BigDecimal heSoGiamGia = BigDecimal.ZERO;
+
+    public KhachHangViewModel() {
     }
 
     public KhachHangViewModel(int id, String maKhachHang, String soDienThoai, String hoTen, boolean trangThai) {
@@ -26,8 +33,6 @@ public class KhachHangViewModel {
     public void setTrangThai(boolean trangThai) {
         this.trangThai = trangThai;
     }
-    
-  
 
     public int getId() {
         return id;
@@ -60,5 +65,44 @@ public class KhachHangViewModel {
     public void setHoTen(String hoTen) {
         this.hoTen = hoTen;
     }
-    
+
+    public int getDiemTichLuy() {
+        return diemTichLuy;
+    }
+
+    public void setDiemTichLuy(int diemTichLuy) {
+        this.diemTichLuy = diemTichLuy;
+    }
+
+    public BigDecimal getTongChiTieu() {
+        return tongChiTieu;
+    }
+
+    public void setTongChiTieu(BigDecimal tongChiTieu) {
+        this.tongChiTieu = tongChiTieu == null ? BigDecimal.ZERO : tongChiTieu;
+    }
+
+    public int getIdHangThanhVien() {
+        return idHangThanhVien;
+    }
+
+    public void setIdHangThanhVien(int idHangThanhVien) {
+        this.idHangThanhVien = idHangThanhVien;
+    }
+
+    public String getTenHangThanhVien() {
+        return tenHangThanhVien;
+    }
+
+    public void setTenHangThanhVien(String tenHangThanhVien) {
+        this.tenHangThanhVien = tenHangThanhVien;
+    }
+
+    public BigDecimal getHeSoGiamGia() {
+        return heSoGiamGia;
+    }
+
+    public void setHeSoGiamGia(BigDecimal heSoGiamGia) {
+        this.heSoGiamGia = heSoGiamGia == null ? BigDecimal.ZERO : heSoGiamGia;
+    }
 }

@@ -48,8 +48,20 @@ public class SizeView extends JFrame {
 
         add(createSidebar(), BorderLayout.WEST);
 
-        JPanel main = new JPanel(new GridBagLayout());
+        JPanel main = new JPanel(new BorderLayout());
         main.setBackground(COLOR_FORM_ORANGE);
+        main.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.BLACK, 1),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)));
+        JPanel topMain = new JPanel();
+        topMain.setLayout(new BoxLayout(topMain, BoxLayout.Y_AXIS));
+        topMain.setOpaque(false);
+        JLabel title = new JLabel("Quản lý Size", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        topMain.add(title);
+        main.add(topMain, BorderLayout.NORTH);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
@@ -97,7 +109,7 @@ public class SizeView extends JFrame {
         for (int i = 0; i < labels.length; i++) {
             JLabel lbl = new JLabel(labels[i]); 
 
-            if (i == 0) {
+            if (i == 0 || i == 1) {
                 lbl.setVisible(false);
                 inputs[i].setVisible(false);
             }
@@ -132,7 +144,7 @@ public class SizeView extends JFrame {
         gbc.weighty = 1;
         gbc.insets = new Insets(25, 25, 25, 10);
         gbc.anchor = GridBagConstraints.NORTH;
-        main.add(pnlForm, gbc);
+        topMain.add(pnlForm);
 
         JPanel pnlTable = new JPanel(new BorderLayout(10, 10));
         pnlTable.setBackground(Color.WHITE);
@@ -142,13 +154,13 @@ public class SizeView extends JFrame {
         searchPanel.setOpaque(false);
 
         searchPanel.add(new JLabel("Tìm mã size:"));
-        txtTim.setPreferredSize(new Dimension(150, 30));
+        txtTim.setPreferredSize(new Dimension(220, 30));
         searchPanel.add(txtTim);
 
         JButton btnSearch = createYellowBtn("Tìm");
         searchPanel.add(btnSearch);
 
-        pnlTable.add(searchPanel, BorderLayout.NORTH);
+        topMain.add(searchPanel);
 
         model = new DefaultTableModel(
                 new String[]{"ID", "Mã Size", "Mã Sản phẩm", "Tên Size", "Giá", "Trạng thái"}, 0
@@ -156,13 +168,25 @@ public class SizeView extends JFrame {
 
         table = new JTable(model);
         table.setRowHeight(25);
+        table.getColumnModel().getColumn(4).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                    boolean hasFocus, int row, int column) {
+                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                setHorizontalAlignment(SwingConstants.RIGHT);
+                setText(value instanceof Number
+                        ? String.format("%,.0f VNĐ", ((Number) value).doubleValue()).replace(",", ".")
+                        : value == null ? "" : value.toString());
+                return this;
+            }
+        });
 
         pnlTable.add(new JScrollPane(table), BorderLayout.CENTER);
 
         gbc.gridx = 1;
         gbc.weightx = 0.62;
         gbc.insets = new Insets(25, 10, 25, 25);
-        main.add(pnlTable, gbc);
+        main.add(pnlTable, BorderLayout.CENTER);
 
         add(main, BorderLayout.CENTER);
 
@@ -173,7 +197,8 @@ public class SizeView extends JFrame {
 
         btnAdd.addActionListener(e -> {
             try {
-                String ma = txtMaSize.getText().trim();
+                String ma = taoMaSize();
+                txtMaSize.setText(ma);
                 String ten = txtTenSize.getText().trim();
                 String giaStr = txtGia.getText().trim();
 
@@ -377,6 +402,17 @@ public class SizeView extends JFrame {
         cboSanPham.setSelectedIndex(0);
     }
 
+    private String taoMaSize() {
+        int max = 0;
+        for (SizeViewModel size : service.getAll()) {
+            String ma = size.getMaSize();
+            if (ma != null && ma.matches("SZ\\d+")) {
+                max = Math.max(max, Integer.parseInt(ma.substring(2)));
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "SZ%03d", max + 1);
+    }
+
     private JButton createYellowBtn(String text) {
         JButton b = new JButton(text);
         b.setBackground(new Color(255, 215, 0));
@@ -420,7 +456,7 @@ public class SizeView extends JFrame {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
 
         int y = 1;
         for (String m : menu) {
@@ -461,6 +497,18 @@ public class SizeView extends JFrame {
                         new SanPhamView().setVisible(true);
                         this.dispose();
                         break;
+                    case "Khách hàng":
+                        new KhachHangView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Thống kê":
                         new ThongKeView().setVisible(true);
                         this.dispose();
@@ -478,16 +526,19 @@ public class SizeView extends JFrame {
         g.weighty = 1;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
         btnExit.setFont(new Font("Arial", Font.BOLD, 14));
         btnExit.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
 
         btnExit.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn thoát chương trình?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
 
