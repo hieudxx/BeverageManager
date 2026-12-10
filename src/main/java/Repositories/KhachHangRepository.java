@@ -2,6 +2,7 @@ package Repositories;
 
 import DomainModels.KhachHang;
 import ViewModels.KhachHangViewModel;
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface KhachHangRepository {
@@ -13,7 +14,8 @@ public interface KhachHangRepository {
     boolean update(String maKh, KhachHang kh);
 
     boolean delete(String maKH);
-    
+
     KhachHangViewModel getBySdt(String sdt);
 
+    int hoanTatThanhToan(int idKhachHang, int idHoaDon, BigDecimal tongTienSauGiam);
 }

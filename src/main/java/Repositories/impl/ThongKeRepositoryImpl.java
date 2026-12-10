@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Repositories.impl;
 
 import Repositories.ThongKeRepository;
@@ -55,12 +51,6 @@ public class ThongKeRepositoryImpl implements ThongKeRepository{
     public List<ThongKeSanPhamViewModel> getChiTietTheoSanPham(LocalDateTime tuNgay, LocalDateTime denNgay) {
         List<ThongKeSanPhamViewModel> list = new ArrayList<>();
 
-        /*
-         * Một sản phẩm có thể có nhiều SizeSanPham và mỗi size có giá bán khác nhau.
-         * Vì vậy "Đơn giá" trên báo cáo được tính là đơn giá bán bình quân có trọng số:
-         *     SUM(so_luong * gia_luc_ban) / SUM(so_luong)
-         * Còn "Thành tiền" là tổng tiền thực tế của sản phẩm.
-         */
         String sql = "SELECT "
                 + "ROW_NUMBER() OVER (ORDER BY SUM(hdct.so_luong * hdct.gia_luc_ban) DESC, sp.ten_san_pham ASC) AS STT, "
                 + "sp.ma_san_pham AS MaSanPham, "

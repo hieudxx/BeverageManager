@@ -6,14 +6,17 @@ import DomainModels.NhanVien;
 import DomainModels.Size;
 import DomainModels.DanhMuc;
 import DomainModels.KhachHang;
+import DomainModels.KhuyenMai;
 import DomainModels.SanPham;
 import Services.HoaDonChiTietService;
 import Services.HoaDonService;
 import Services.KhachHangService;
+import Services.KhuyenMaiService;
 import Services.impl.DanhMucServiceImpl;
 import Services.impl.HoaDonChiTietServiceImpl;
 import Services.impl.HoaDonServiceImpl;
 import Services.impl.KhachHangServiceImpl;
+import Services.impl.KhuyenMaiServiceImpl;
 import Services.impl.SanPhamServiceImpl;
 import Services.impl.SizeServiceImpl;
 import Utilities.SessionUser;
@@ -25,6 +28,8 @@ import javax.swing.border.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -53,6 +58,16 @@ public class BanHangView extends JFrame {
     private HoaDonChiTietService hdctService = new HoaDonChiTietServiceImpl();
     private SizeService sizeService = new SizeServiceImpl();
     private KhachHangService khService = new KhachHangServiceImpl();
+    private KhuyenMaiService khuyenMaiService = new KhuyenMaiServiceImpl();
+    private KhachHangViewModel khachHangDangChon;
+    private static final BigDecimal GIA_TRI_MOI_DIEM = BigDecimal.TEN;
+    private JComboBox<KhuyenMai> cboKhuyenMai;
+    private JCheckBox chkDoiDiem;
+    private JLabel lblDiemSuDung;
+    private int diemSuDungHienTai;
+    private JLabel lblGiamGia;
+    private BigDecimal tongTienGoc = BigDecimal.ZERO;
+    private BigDecimal tongTienGiamHienTai = BigDecimal.ZERO;
     private DefaultTableModel dtmCart;
     private JTable tblCart;
 
@@ -192,10 +207,16 @@ public class BanHangView extends JFrame {
                             txtSdt.setText(hdSelected.getKhachHang().getSoDienThoai());
                             lblHoTenKH.setText(hdSelected.getKhachHang().getHoTen());
                             lblHoTenKH.setForeground(Color.BLACK);
+                            khachHangDangChon = khService.getBySdt(hdSelected.getKhachHang().getSoDienThoai());
+                            capNhatTrangThaiDoiDiem();
+                            capNhatTongTienSauGiam();
                         } else {
                             txtSdt.setText("");
                             lblHoTenKH.setText("Khách lẻ");
                             lblHoTenKH.setForeground(Color.GRAY);
+                        khachHangDangChon = null;
+                        capNhatTrangThaiDoiDiem();
+                        capNhatTongTienSauGiam();
                         }
 
                         txtTienKhachDua.setText("");
@@ -229,7 +250,7 @@ public class BanHangView extends JFrame {
         tblCart.getColumnModel().getColumn(2).setPreferredWidth(65);
         tblCart.getColumnModel().getColumn(3).setPreferredWidth(60);
         tblCart.getColumnModel().getColumn(4).setPreferredWidth(70);
-        // Ẩn cột ID
+        
         tblCart.getColumnModel().getColumn(5).setMinWidth(0);
         tblCart.getColumnModel().getColumn(5).setMaxWidth(0);
         tblCart.getColumnModel().getColumn(5).setPreferredWidth(0);
@@ -257,28 +278,32 @@ public class BanHangView extends JFrame {
             int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn xóa sản phẩm này khỏi giỏ?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
 
+                HoaDon hdDangChon = layHoaDonDangChon();
+                if (hdDangChon == null) {
+                    JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn chờ thanh toán!");
+                    return;
+                }
+
                 hdctService.deleteOne(idHDCT);
-                HoaDon hd = hoaDonService.selectByMaHD(lblMaHoaDon.getText());
-                loadTableGioHang(hd.getId());
-                tinhTongTienHoaDon(hd.getId());
+                loadTableGioHang(hdDangChon.getId());
+                tinhTongTienHoaDon(hdDangChon.getId());
             }
         });
 
         JButton btnXoaTatCa = createYellowBtn("Xóa tất cả");
         btnXoaTatCa.addActionListener(e -> {
-            String maHD = lblMaHoaDon.getText();
-            if (maHD.equals("Vui lòng tạo!") || maHD.isEmpty()) {
+            HoaDon hdDangChon = layHoaDonDangChon();
+            if (hdDangChon == null) {
+                JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn chờ thanh toán!");
                 return;
             }
 
             int confirm = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn xóa TOÀN BỘ giỏ hàng?", "Cảnh báo", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                HoaDon hd = hoaDonService.selectByMaHD(maHD);
+                hdctService.delete(hdDangChon.getId());
 
-                hdctService.delete(hd.getId());
-
-                loadTableGioHang(hd.getId());
-                tinhTongTienHoaDon(hd.getId());
+                loadTableGioHang(hdDangChon.getId());
+                tinhTongTienHoaDon(hdDangChon.getId());
             }
         });
 
@@ -373,11 +398,11 @@ public class BanHangView extends JFrame {
                     @Override
                     public void mouseClicked(java.awt.event.MouseEvent evt) {
 
-                        String maHD = lblMaHoaDon.getText();
-                        if (maHD == null || maHD.equals("Vui lòng tạo!") || maHD.isEmpty()) {
+                        HoaDon hdDangChon = layHoaDonDangChon();
+                        if (hdDangChon == null) {
                             lblMaHoaDon.setForeground(Color.RED);
                             JOptionPane.showMessageDialog(null,
-                                    "Vui lòng chọn một hóa đơn chờ hoặc nhấn 'Tạo' mới trước khi thêm món!",
+                                    "Vui lòng chọn một hóa đơn chờ hoặc nhấn 'Tạo hóa đơn' trước khi thêm món!",
                                     "Thông báo",
                                     JOptionPane.WARNING_MESSAGE);
                             return;
@@ -497,7 +522,7 @@ public class BanHangView extends JFrame {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
 
         NhanVien user = SessionUser.getInstance().getCurrentUser();
         String role = user.getVaiTro();
@@ -552,6 +577,14 @@ public class BanHangView extends JFrame {
                         new KhachHangView().setVisible(true);
                         this.dispose();
                         break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Thống kê":
                         new ThongKeView().setVisible(true);
                         this.dispose();
@@ -570,16 +603,19 @@ public class BanHangView extends JFrame {
         g.weighty = 1.0;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setPreferredSize(new Dimension(200, 50));
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
         btnExit.setFont(new Font("Arial", Font.BOLD, 14));
         btnExit.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
         btnExit.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn thoát chương trình?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
         g.gridy = y;
@@ -654,12 +690,18 @@ public class BanHangView extends JFrame {
 
             if (hdMoi != null) {
                 loadTableGioHang(hdMoi.getId());
+                
 
                 txtSdt.setText(hdMoi.getKhachHang() != null ? hdMoi.getKhachHang().getSoDienThoai() : "");
 
             }
 
             lblMaHoaDon.setText(hd.getMaHoaDon());
+            khachHangDangChon = null;
+            capNhatTrangThaiDoiDiem();
+            if (hdMoi != null) {
+                tinhTongTienHoaDon(hdMoi.getId());
+            }
             lblMaHoaDon.setForeground(Color.BLUE);
         } else {
             JOptionPane.showMessageDialog(this, "Tạo hóa đơn thất bại!");
@@ -706,11 +748,11 @@ public class BanHangView extends JFrame {
                 JPanel pnlMa = new JPanel(new BorderLayout(5, 0));
                 pnlMa.setOpaque(false);
 
-                lblMaHoaDon = new JLabel("Vui lòng tạo!");
+                lblMaHoaDon = new JLabel("Vui lòng tạo hóa đơn!");
                 lblMaHoaDon.setForeground(Color.RED);
                 lblMaHoaDon.setPreferredSize(new Dimension(150, 25));
 
-                JButton btnTaoHD = createYellowBtn("Tạo");
+                JButton btnTaoHD = createYellowBtn("Tạo hóa đơn");
 
                 btnTaoHD.addActionListener(e -> {
                     taoHoaDonMoi();
@@ -754,13 +796,58 @@ public class BanHangView extends JFrame {
             }
         }
 
-        g.gridy = 8;
+        g.gridy = 7;
         g.gridx = 0;
-        g.gridwidth = 2;
-        //p.add(createYellowBtn("Làm mới"), g);
+        g.gridwidth = 1;
+        p.add(new JLabel("Khuyến mãi:"), g);
+        g.gridx = 1;
+        cboKhuyenMai = new JComboBox<>();
+        cboKhuyenMai.addItem(null);
+        for (KhuyenMai km : khuyenMaiService.getDangApDung()) {
+            cboKhuyenMai.addItem(km);
+        }
+        cboKhuyenMai.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                    boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                setText(value == null ? "Không áp dụng" : value.toString());
+                return this;
+            }
+        });
+        cboKhuyenMai.addActionListener(e -> capNhatTongTienSauGiam());
+        p.add(cboKhuyenMai, g);
 
         g.gridy = 8;
+        g.gridx = 0;
+        p.add(new JLabel("Đổi điểm:"), g);
+        g.gridx = 1;
+        JPanel pnlDoiDiem = new JPanel(new BorderLayout(5, 0));
+        pnlDoiDiem.setOpaque(false);
+        chkDoiDiem = new JCheckBox("Dùng điểm (10 VNĐ/điểm)");
+        chkDoiDiem.setOpaque(false);
+        chkDoiDiem.setEnabled(false);
+        chkDoiDiem.addActionListener(e -> capNhatTongTienSauGiam());
+        pnlDoiDiem.add(chkDoiDiem, BorderLayout.CENTER);
+        lblDiemSuDung = new JLabel("Chưa chọn khách hàng");
+        pnlDoiDiem.add(lblDiemSuDung, BorderLayout.SOUTH);
+        p.add(pnlDoiDiem, g);
+
+        g.gridy = 8;
+        g.gridx = 0;
+        g.gridy = 9;
+        p.add(new JLabel("Giảm giá:"), g);
+        g.gridx = 1;
+        lblGiamGia = new JLabel("0 VNĐ");
+        lblGiamGia.setFont(new Font("Arial", Font.BOLD, 14));
+        lblGiamGia.setForeground(new Color(0, 153, 51));
+        p.add(lblGiamGia, g);
+
+        g.gridy = 9;
+        g.gridx = 0;
+        g.gridwidth = 2;
         g.ipady = 15;
+        g.gridy = 10;
         JButton btnPay = new JButton("THANH TOÁN");
         btnPay.setBackground(COLOR_YELLOW_BTN);
         btnPay.setFont(new Font("Arial", Font.BOLD, 22));
@@ -771,12 +858,29 @@ public class BanHangView extends JFrame {
         return p;
     }
 
+    private void capNhatTrangThaiDoiDiem() {
+        if (chkDoiDiem == null) {
+            return;
+        }
+        chkDoiDiem.setSelected(false);
+        diemSuDungHienTai = 0;
+        int diemHienCo = khachHangDangChon == null ? 0 : Math.max(0, khachHangDangChon.getDiemTichLuy());
+        chkDoiDiem.setEnabled(diemHienCo > 0);
+        if (lblDiemSuDung != null) {
+            lblDiemSuDung.setText(khachHangDangChon == null
+                    ? "Chưa chọn khách hàng" : diemHienCo + " điểm khả dụng");
+        }
+    }
+
     private void timKiemKhachHangTheoSdt() {
         String sdt = txtSdt.getText().trim();
 
         if (sdt.isEmpty()) {
             lblHoTenKH.setText("Khách lẻ");
             lblHoTenKH.setFont(new Font("Arial", Font.ITALIC, 13));
+            khachHangDangChon = null;
+            capNhatTrangThaiDoiDiem();
+            capNhatTongTienSauGiam();
             return;
         }
 
@@ -784,11 +888,20 @@ public class BanHangView extends JFrame {
 
         if (kh != null) {
 
-            lblHoTenKH.setText(kh.getHoTen());
+            khachHangDangChon = kh;
+            capNhatTrangThaiDoiDiem();
+            String tenHang = kh.getTenHangThanhVien() == null || kh.getTenHangThanhVien().isBlank()
+                    ? "Chưa có hạng" : kh.getTenHangThanhVien();
+            lblHoTenKH.setText(kh.getHoTen() + " | " + tenHang + " | " + kh.getDiemTichLuy() + " điểm");
             lblHoTenKH.setFont(new Font("Arial", Font.BOLD, 13));
+            capNhatTongTienSauGiam();
         } else {
 
+            khachHangDangChon = null;
+            capNhatTrangThaiDoiDiem();
+
             lblHoTenKH.setText("Khách lẻ (SĐT chưa đăng ký)");
+              capNhatTongTienSauGiam();
             lblHoTenKH.setFont(new Font("Arial", Font.ITALIC, 13));
 
             int option = JOptionPane.showConfirmDialog(null,
@@ -831,11 +944,29 @@ public class BanHangView extends JFrame {
         tblCart.getColumnModel().getColumn(5).setPreferredWidth(0);
     }
 
-    private void addSanPhamToGioHang(Size sizeSelected) {
+    private HoaDon layHoaDonDangChon() {
+        if (lblMaHoaDon == null) {
+            return null;
+        }
 
         String maHD = lblMaHoaDon.getText();
-        if (maHD == null || maHD.equals("Vui lòng tạo!") || maHD.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn hoặc tạo hóa đơn trước!");
+        if (maHD == null || maHD.isBlank() || maHD.startsWith("Vui lòng")) {
+            return null;
+        }
+
+        HoaDon hd = hoaDonService.selectByMaHD(maHD);
+        if (hd == null || !"Chờ thanh toán".equals(hd.getTrangThai())) {
+            return null;
+        }
+        return hd;
+    }
+
+    private void addSanPhamToGioHang(Size sizeSelected) {
+
+        HoaDon hdSelected = layHoaDonDangChon();
+        if (hdSelected == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Vui lòng chọn hoặc tạo hóa đơn đang chờ thanh toán trước!");
             return;
         }
 
@@ -850,8 +981,6 @@ public class BanHangView extends JFrame {
                     JOptionPane.showMessageDialog(this, "Số lượng phải lớn hơn 0!");
                     return;
                 }
-
-                HoaDon hdSelected = hoaDonService.selectByMaHD(maHD);
 
                 HoaDonChiTiet hdct = new HoaDonChiTiet();
                 hdct.setHoaDon(hdSelected);
@@ -889,7 +1018,69 @@ public class BanHangView extends JFrame {
             }
         }
 
-        lblTongTien.setText(String.format("%,.0f VNĐ", tongTien.doubleValue()));
+        tongTienGoc = tongTien;
+        capNhatTongTienSauGiam();
+    }
+
+    private void capNhatTongTienSauGiam() {
+        if (lblTongTien == null || lblGiamGia == null) {
+            return;
+        }
+
+        BigDecimal giamGia = BigDecimal.ZERO;
+
+        if (khachHangDangChon != null && khachHangDangChon.getHeSoGiamGia() != null) {
+            giamGia = giamGia.add(tongTienGoc
+                    .multiply(khachHangDangChon.getHeSoGiamGia())
+                    .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.DOWN));
+        }
+
+        tongTienGiamHienTai = BigDecimal.ZERO;
+        if (cboKhuyenMai != null && cboKhuyenMai.getSelectedItem() instanceof KhuyenMai) {
+            KhuyenMai km = (KhuyenMai) cboKhuyenMai.getSelectedItem();
+            BigDecimal toiThieu = km.getHoaDonToiThieu() == null ? BigDecimal.ZERO : km.getHoaDonToiThieu();
+            BigDecimal coSoGiam = tongTienGoc;
+
+            if (coSoGiam.compareTo(toiThieu) >= 0 && khuyenMaiService.kiemTraConHanDung(km.getId())) {
+                if ("PHAN_TRAM".equalsIgnoreCase(km.getLoaiGiam())) {
+                    tongTienGiamHienTai = coSoGiam
+                            .multiply(km.getGiaTriGiam())
+                            .divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.DOWN);
+                } else {
+                    tongTienGiamHienTai = km.getGiaTriGiam();
+                }
+                giamGia = giamGia.add(tongTienGiamHienTai);
+            }
+        }
+
+        if (giamGia.compareTo(tongTienGoc) > 0) {
+            giamGia = tongTienGoc;
+        }
+
+        diemSuDungHienTai = 0;
+        BigDecimal tienGiamDiem = BigDecimal.ZERO;
+        if (chkDoiDiem != null && chkDoiDiem.isSelected() && khachHangDangChon != null) {
+            BigDecimal conLaiSauGiamKhac = tongTienGoc.subtract(giamGia).max(BigDecimal.ZERO);
+            int diemToiDaTheoHoaDon = conLaiSauGiamKhac.divide(GIA_TRI_MOI_DIEM, 0, java.math.RoundingMode.DOWN)
+                    .min(BigDecimal.valueOf(Math.max(0, khachHangDangChon.getDiemTichLuy()))).intValue();
+            diemSuDungHienTai = diemToiDaTheoHoaDon;
+            tienGiamDiem = GIA_TRI_MOI_DIEM.multiply(BigDecimal.valueOf(diemSuDungHienTai));
+            giamGia = giamGia.add(tienGiamDiem);
+        }
+        tongTienGiamHienTai = giamGia;
+        if (lblDiemSuDung != null) {
+            if (khachHangDangChon == null) {
+                lblDiemSuDung.setText("Chưa chọn khách hàng");
+            } else if (diemSuDungHienTai > 0) {
+                lblDiemSuDung.setText(diemSuDungHienTai + " điểm, giảm "
+                        + String.format("%,.0f VNĐ", tienGiamDiem.doubleValue()).replace(",", "."));
+            } else {
+                lblDiemSuDung.setText(khachHangDangChon.getDiemTichLuy() + " điểm khả dụng");
+            }
+        }
+        BigDecimal tongSauGiam = tongTienGoc.subtract(giamGia);
+        lblGiamGia.setText(String.format("%,.0f VNĐ", giamGia.doubleValue()).replace(",", "."));
+        lblTongTien.setText(String.format("%,.0f VNĐ", tongSauGiam.doubleValue()).replace(",", "."));
         tinhTienThua();
     }
 
@@ -923,24 +1114,33 @@ public class BanHangView extends JFrame {
     }
 
     private void lamMoiGiaoDien() {
-        lblMaHoaDon.setText("Vui lòng tạo!");
+        lblMaHoaDon.setText("Vui lòng tạo hóa đơn!");
         lblMaHoaDon.setForeground(Color.RED);
         lblTongTien.setText("0 VNĐ");
         txtTienKhachDua.setText("");
         lblTienThua.setText("0 VNĐ");
         txtSdt.setText("");
         lblHoTenKH.setText("Khách lẻ");
+        khachHangDangChon = null;
+            capNhatTrangThaiDoiDiem();
+        tongTienGoc = BigDecimal.ZERO;
+        if (lblGiamGia != null) {
+            lblGiamGia.setText("0 VNĐ");
+        }
+        if (cboKhuyenMai != null) {
+            cboKhuyenMai.setSelectedIndex(0);
+        }
         cboHinhThucThanhToan.setSelectedIndex(0);
     }
 
     private void thanhToan() {
-        String maHD = lblMaHoaDon.getText();
-        if (maHD == null || maHD.equals("Vui lòng tạo!") || maHD.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn hoặc tạo hóa đơn trước khi thanh toán!");
+        HoaDon hd = layHoaDonDangChon();
+        if (hd == null) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn hoặc tạo hóa đơn đang chờ thanh toán!");
             return;
         }
 
-        HoaDon hd = hoaDonService.selectByMaHD(maHD);
+        String maHD = hd.getMaHoaDon();
         if (hd == null) {
             JOptionPane.showMessageDialog(this, "Không tìm thấy thông tin hóa đơn trên hệ thống!");
             return;
@@ -960,6 +1160,7 @@ public class BanHangView extends JFrame {
             BigDecimal tienKhachDua = new BigDecimal(sKhachDua);
             BigDecimal tongTien = sTongTien.isEmpty() ? BigDecimal.ZERO : new BigDecimal(sTongTien);
 
+            KhachHang khachHangGanSan = hd.getKhachHang();
             if (tienKhachDua.compareTo(tongTien) < 0) {
                 JOptionPane.showMessageDialog(this, "Tiền khách đưa không đủ để thanh toán!");
                 return;
@@ -989,15 +1190,46 @@ public class BanHangView extends JFrame {
                 }
             }
 
+            if (sdt.isEmpty() && khachHangGanSan != null) {
+                hd.setKhachHang(khachHangGanSan);
+            }
             hd.setTongTien(tongTien);
             hd.setTienThanhToan(tienKhachDua);
+            if (cboKhuyenMai != null && cboKhuyenMai.getSelectedItem() instanceof KhuyenMai) {
+                KhuyenMai kmChon = (KhuyenMai) cboKhuyenMai.getSelectedItem();
+                hd.setIdKhuyenMai(kmChon.getId());
+                hd.setTongTienGiam(tongTienGiamHienTai);
+            } else {
+                hd.setIdKhuyenMai(null);
+                hd.setTongTienGiam(tongTienGiamHienTai);
+            }
             hd.setPhuongThucTT(hinhThuc);
             hd.setTrangThai("Đã thanh toán");
+            hd.setNgayThanhToan(LocalDateTime.now());
 
-            int check = hoaDonService.update(hd);
+            if (diemSuDungHienTai > 0 && (khachHangDangChon == null || hd.getKhachHang() == null
+                    || khachHangDangChon.getId() != hd.getKhachHang().getId())) {
+                JOptionPane.showMessageDialog(this, "Vui lòng tra cứu lại đúng khách hàng trước khi đổi điểm.");
+                return;
+            }
+            int check = hoaDonService.thanhToan(hd, diemSuDungHienTai);
 
             if (check > 0) {
-                JOptionPane.showMessageDialog(this, "Thanh toán thành công hóa đơn: " + maHD);
+                int diemCong = 0;
+                if (hd.getKhachHang() != null) {
+                    diemCong = tongTien.divide(BigDecimal.valueOf(1000), 0, java.math.RoundingMode.DOWN).intValue();
+                }
+
+                String thongBao = "Thanh toán thành công hóa đơn: " + maHD;
+                  if (diemSuDungHienTai > 0) {
+                      thongBao += "\nKhách hàng đã dùng " + diemSuDungHienTai + " điểm.";
+                  }
+                if (diemCong > 0) {
+                    thongBao += "\nKhách hàng được cộng " + diemCong + " điểm.";
+                } else if (diemCong < 0) {
+                    thongBao += "\nLưu ý: Không thể cập nhật điểm tích lũy.";
+                }
+                JOptionPane.showMessageDialog(this, thongBao);
 
                 int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn in hóa đơn PDF không?", "Xác nhận", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
@@ -1005,7 +1237,7 @@ public class BanHangView extends JFrame {
                     List<HoaDonChiTiet> listCT = hdctService.selectByID(hd.getId());
 
                     if (listCT != null && !listCT.isEmpty()) {
-                        exportToPDF(hd, listCT);
+                        exportToPDF(hd, listCT, hd.getNgayThanhToan());
                     } else {
                         JOptionPane.showMessageDialog(this, "Không tìm thấy chi tiết hóa đơn để in!");
                     }
@@ -1015,7 +1247,13 @@ public class BanHangView extends JFrame {
                 dtmCart.setRowCount(0);
                 lamMoiGiaoDien();
             } else {
-                JOptionPane.showMessageDialog(this, "Cập nhật hóa đơn thất bại!");
+                if (check == -2) {
+                  JOptionPane.showMessageDialog(this, "Khách hàng không đủ điểm để đổi hoặc chưa được gắn với hóa đơn.");
+              } else if (check == 0) {
+                  JOptionPane.showMessageDialog(this, "Hóa đơn không còn ở trạng thái chờ thanh toán.");
+              } else {
+                  JOptionPane.showMessageDialog(this, "Thanh toán thất bại do lỗi dữ liệu hoặc kết nối.");
+              }
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Số tiền không hợp lệ! Vui lòng chỉ nhập số.");
@@ -1025,7 +1263,7 @@ public class BanHangView extends JFrame {
         }
     }
 
-    private void exportToPDF(HoaDon hd, List<HoaDonChiTiet> listCT) {
+    private void exportToPDF(HoaDon hd, List<HoaDonChiTiet> listCT, LocalDateTime ngayThanhToan) {
         try {
 
             String userHome = System.getProperty("user.home");
@@ -1062,13 +1300,26 @@ public class BanHangView extends JFrame {
             com.itextpdf.text.Font fontBold = new com.itextpdf.text.Font(bf, 12, com.itextpdf.text.Font.BOLD);
             com.itextpdf.text.Font fontNormal = new com.itextpdf.text.Font(bf, 12, com.itextpdf.text.Font.NORMAL);
 
+            java.net.URL logoUrl = getClass().getClassLoader().getResource("images/logoNootea.png");
+            if (logoUrl == null) {
+                throw new IllegalStateException("Không tìm thấy logo cửa hàng trong resources/images/logoNootea.png");
+            }
+            com.itextpdf.text.Image logo = com.itextpdf.text.Image.getInstance(logoUrl);
+            logo.scaleToFit(90, 90);
+            logo.setAlignment(Element.ALIGN_CENTER);
+            document.add(logo);
+
+            Paragraph tenCuaHang = new Paragraph("Trà sữa NooTea", fontTitle);
+            tenCuaHang.setAlignment(Element.ALIGN_CENTER);
+            document.add(tenCuaHang);
+
             Paragraph title = new Paragraph("HÓA ĐƠN THANH TOÁN", fontTitle);
             title.setAlignment(Element.ALIGN_CENTER);
             document.add(title);
             document.add(new Paragraph(" "));
 
             document.add(new Paragraph("Mã hóa đơn: " + hd.getMaHoaDon(), fontNormal));
-            document.add(new Paragraph("Ngày tạo: " + hd.getNgayTao().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")), fontNormal));
+            document.add(new Paragraph("Ngày thanh toán: " + ngayThanhToan.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")), fontNormal));
             String khachHang = (hd.getKhachHang() != null) ? hd.getKhachHang().getHoTen() : "Khách lẻ";
             document.add(new Paragraph("Khách hàng: " + khachHang, fontNormal));
             document.add(new Paragraph("--------------------------------------------------------------------------------", fontNormal));
@@ -1112,7 +1363,18 @@ public class BanHangView extends JFrame {
             document.add(table);
 
             document.add(new Paragraph(" "));
-            Paragraph tongTienPara = new Paragraph("Tổng tiền: " + String.format("%,.0f", hd.getTongTien()) + " VNĐ", fontBold);
+            BigDecimal tongThanhToan = hd.getTongTien() == null ? BigDecimal.ZERO : hd.getTongTien();
+            BigDecimal tongTienGiam = hd.getTongTienGiam() == null ? BigDecimal.ZERO : hd.getTongTienGiam();
+            Paragraph tamTinhPara = new Paragraph("Tạm tính: "
+                    + String.format("%,.0f", tongThanhToan.add(tongTienGiam)) + " VNĐ", fontNormal);
+            tamTinhPara.setAlignment(Element.ALIGN_RIGHT);
+            document.add(tamTinhPara);
+            Paragraph giamGiaPara = new Paragraph("Giảm giá: "
+                    + String.format("%,.0f", tongTienGiam) + " VNĐ", fontNormal);
+            giamGiaPara.setAlignment(Element.ALIGN_RIGHT);
+            document.add(giamGiaPara);
+            Paragraph tongTienPara = new Paragraph("Tổng thanh toán: "
+                    + String.format("%,.0f", tongThanhToan) + " VNĐ", fontBold);
             tongTienPara.setAlignment(Element.ALIGN_RIGHT);
             document.add(tongTienPara);
 

@@ -1,10 +1,6 @@
 
 package DomainModels;
 
-/**
- *
- * @author Admin
- */
 public class NhanVien {
 
     private int id;

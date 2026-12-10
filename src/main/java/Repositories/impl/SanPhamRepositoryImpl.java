@@ -1,12 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Repositories.impl;
 
 import DomainModels.DanhMuc;
 import DomainModels.SanPham;
 import Utilities.JDBC_Helper;
+import Utilities.DeleteConstraintException;
 import ViewModels.SanPhamViewModel;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -15,10 +12,6 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import Repositories.SanPhamRepository;
 
-/**
- *
- * @author admin
- */
 public class SanPhamRepositoryImpl implements SanPhamRepository {
 
     @Override
@@ -133,8 +126,12 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
     public boolean delete(String maSP){
         try{
             String sql = "DELETE FROM SanPham WHERE ma_san_pham=?";
-            int result = JDBC_Helper.updateTongQuat(sql, maSP);
+            int result = JDBC_Helper.updateOrThrow(sql, maSP);
             return result > 0;
+        } catch (SQLException e) {
+            DeleteConstraintException.throwIfConstraintViolation(e);
+            e.printStackTrace();
+            return false;
         }catch (Exception e){
             e.printStackTrace();
             return false;

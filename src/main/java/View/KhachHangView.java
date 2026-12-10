@@ -50,12 +50,12 @@ public class KhachHangView extends JFrame {
         ));
         add(main, BorderLayout.CENTER);
 
-        // ===== TITLE =====
+        
         JLabel title = new JLabel("Quản lý khách hàng", SwingConstants.CENTER);
         title.setFont(new Font("Segoe UI", Font.BOLD, 28));
         title.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
 
-        // ===== FORM =====
+        
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
 
@@ -63,17 +63,20 @@ public class KhachHangView extends JFrame {
         gbc.insets = new Insets(10, 15, 10, 15);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Mã KH
+        
         gbc.gridx = 0;
         gbc.gridy = 0;
-        form.add(new JLabel("Mã KH:"), gbc);
+        JLabel lblMaKH = new JLabel("Mã KH:");
+        lblMaKH.setVisible(false);
+        form.add(lblMaKH, gbc);
         gbc.gridx = 1;
         txtMaKH = new JTextField(20);
         txtMaKH.setEditable(false);
         txtMaKH.setBackground(new Color(230, 230, 230));
+        txtMaKH.setVisible(false);
         form.add(txtMaKH, gbc);
 
-        // Họ tên
+        
         gbc.gridx = 0;
         gbc.gridy = 1;
         form.add(new JLabel("Họ tên:"), gbc);
@@ -81,7 +84,7 @@ public class KhachHangView extends JFrame {
         txtHoTen = new JTextField(20);
         form.add(txtHoTen, gbc);
 
-        // SĐT
+        
         gbc.gridx = 0;
         gbc.gridy = 2;
         form.add(new JLabel("SĐT:"), gbc);
@@ -89,13 +92,14 @@ public class KhachHangView extends JFrame {
         txtSDT = new JTextField(20);
         form.add(txtSDT, gbc);
 
-        // ===== BUTTON =====
+        
         JPanel pnlBtn = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
         pnlBtn.setOpaque(false);
 
         btnThem = createButton("Thêm");
         btnSua = createButton("Sửa");
         btnXoa = createButton("Xóa");
+        btnXoa.setVisible(false);
         btnReset = createButton("Reset");
 
         pnlBtn.add(btnThem);
@@ -103,7 +107,7 @@ public class KhachHangView extends JFrame {
         pnlBtn.add(btnXoa);
         pnlBtn.add(btnReset);
 
-        // ===== SEARCH =====
+        
         JPanel pnlSearch = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         pnlSearch.setOpaque(false);
 
@@ -111,7 +115,7 @@ public class KhachHangView extends JFrame {
         txtTimKiem = new JTextField(30);
         pnlSearch.add(txtTimKiem);
 
-        // ===== TOP =====
+        
         JPanel top = new JPanel();
         top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
         top.setOpaque(false);
@@ -124,7 +128,7 @@ public class KhachHangView extends JFrame {
         main.add(top, BorderLayout.NORTH);
 
         // ===== TABLE =====
-        String[] cols = {"Mã KH", "Họ tên", "SĐT"};
+        String[] cols = {"Mã KH", "Họ tên", "SĐT", "Điểm", "Chi tiêu", "Hạng"};
         tableModel = new DefaultTableModel(cols, 0);
         tableKhachHang = new JTable(tableModel);
         tableKhachHang.setRowHeight(30);
@@ -173,8 +177,9 @@ public class KhachHangView extends JFrame {
 
     private JButton createButton(String text) {
         JButton b = new JButton(text);
-        b.setPreferredSize(new Dimension(100, 40));
-        b.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        b.setBackground(new Color(255, 215, 0));
+        
+        
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return b;
     }
@@ -206,7 +211,7 @@ public class KhachHangView extends JFrame {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
         int y = 1;
         for (String m : menu) {
             JButton btn = new JButton(m);
@@ -245,6 +250,14 @@ public class KhachHangView extends JFrame {
                         new KhachHangView().setVisible(true);
                         this.dispose();
                         break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Thống kê":
                         new ThongKeView().setVisible(true);
                         this.dispose();
@@ -263,16 +276,19 @@ public class KhachHangView extends JFrame {
         g.weighty = 1.0;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setPreferredSize(new Dimension(200, 50));
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
         btnExit.setFont(new Font("Arial", Font.BOLD, 14));
         btnExit.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
         btnExit.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn thoát chương trình?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+            int confirm = JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION);
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
         g.gridy = y;
@@ -296,7 +312,14 @@ public class KhachHangView extends JFrame {
                     || chuanHoa(kh.getMaKhachHang()).contains(keyword)
                     || chuanHoa(kh.getHoTen()).contains(keyword)
                     || chuanHoa(kh.getSoDienThoai()).contains(keyword)) {
-                tableModel.addRow(new Object[]{kh.getMaKhachHang(), kh.getHoTen(), kh.getSoDienThoai()});
+                tableModel.addRow(new Object[]{
+                    kh.getMaKhachHang(),
+                    kh.getHoTen(),
+                    kh.getSoDienThoai(),
+                    kh.getDiemTichLuy(),
+                    String.format("%,.0f VNĐ", kh.getTongChiTieu()),
+                    kh.getTenHangThanhVien()
+                });
             }
         }
     }
@@ -395,7 +418,10 @@ public class KhachHangView extends JFrame {
                         loadDataToTable();
                         resetForm();
                     } else {
-                        JOptionPane.showMessageDialog(this, "❌ Xóa thất bại!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(this,
+                                "Không thể xóa khách hàng này! Khách hàng có thể đang có hóa đơn hoặc dữ liệu liên quan.",
+                                "Không thể xóa",
+                                JOptionPane.WARNING_MESSAGE);
                     }
                 } catch (Exception e) {
                     e.printStackTrace();

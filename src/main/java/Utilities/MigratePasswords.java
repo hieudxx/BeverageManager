@@ -5,12 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * Chạy MỘT LẦN để đổi toàn bộ mật khẩu thô hiện có trong bảng NhanVien sang dạng băm.
- * Bản ghi nào đã băm rồi sẽ được bỏ qua nên chạy lại nhiều lần cũng an toàn.
- *
- * Trước khi chạy: sao lưu DB và mở rộng cột mat_khau (xem hướng dẫn kèm theo).
- */
+
 public class MigratePasswords {
 
     public static void main(String[] args) {
@@ -37,7 +32,7 @@ public class MigratePasswords {
                 }
                 update.executeBatch();
             }
-            con.commit(); // chỉ ghi khi tất cả đều thành công
+            con.commit();
             con.setAutoCommit(true);
             System.out.println("Hoàn tất. Đã băm: " + daDoi + " | Bỏ qua: " + boQua);
         } catch (SQLException e) {

@@ -35,7 +35,7 @@ public class DangNhap extends JFrame {
         JPanel main = new JPanel(new GridLayout(1, 2));
         add(main);
 
-        // ===== LEFT =====
+        
         JPanel left = new JPanel(new GridBagLayout());
         left.setBackground(new Color(92, 35, 65));
 
@@ -54,7 +54,7 @@ public class DangNhap extends JFrame {
 
         left.add(lblLogo);
 
-        // ===== RIGHT =====
+        
         JPanel right = new JPanel(new GridBagLayout());
         right.setBackground(new Color(191, 77, 77));
 
@@ -120,7 +120,7 @@ public class DangNhap extends JFrame {
         main.add(left);
         main.add(right);
 
-        // EVENT
+        
         btnDangNhap.addActionListener(e -> dangNhap());
 
         txtTaiKhoan.addKeyListener(new KeyAdapter() {
@@ -153,7 +153,7 @@ public class DangNhap extends JFrame {
             String taiKhoan = txtTaiKhoan.getText().trim();
             String pass = new String(txtMatKhau.getPassword());
 
-            // Validate
+            
             if (taiKhoan.isEmpty()) {
                 lblMessage.setText("Vui lòng nhập tài khoản!");
                 txtTaiKhoan.requestFocus();
@@ -166,7 +166,7 @@ public class DangNhap extends JFrame {
                 return;
             }
 
-            // Check DB
+            
             NhanVien nv = nvService.getOne(taiKhoan);
 
             if (nv == null) {
@@ -179,7 +179,7 @@ public class DangNhap extends JFrame {
                 return;
             }
 
-            // Nhân viên đã nghỉ (trang_thai_lam_viec = 0) thì không cho đăng nhập
+            
             if (!nv.isTrangThai()) {
                 lblMessage.setText("Tài khoản không còn hoạt động!");
                 JOptionPane.showMessageDialog(this,
@@ -188,7 +188,7 @@ public class DangNhap extends JFrame {
                 return;
             }
 
-            // SUCCESS
+            
             lblMessage.setText(" ");
             Auth.user = nv;
             SessionUser.getInstance().setCurrentUser(nv);

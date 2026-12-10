@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package View;
 
 import Services.ThongKeService;
@@ -31,8 +27,8 @@ public class ThongKeView extends JFrame {
     private DefaultTableModel model;
     private JComboBox<String> cbThoiGian;
     private JButton btnLoc;
-//    private JButton btnXuatExcel;
-//    private JButton btnInBaoCao;
+
+
     private JDateChooser dateTuNgay;
     private JDateChooser dateDenNgay;
     private JPanel panelKhoangNgay;
@@ -106,7 +102,7 @@ public class ThongKeView extends JFrame {
 
         panelKhoangNgay = createKhoangNgayPanel();
 
-// Ban đầu KHÔNG hiển thị
+
         panelKhoangNgay.setVisible(false);
 
         panelTop.add(panelLoaiThoiGian);
@@ -190,14 +186,6 @@ public class ThongKeView extends JFrame {
         JPanel panelBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 5));
         panelBottom.setOpaque(false);
 
-//        btnXuatExcel = createYellowBtn("Xuất Excel");
-//        btnXuatExcel.setPreferredSize(new Dimension(110, 35));
-//
-//        btnInBaoCao = createYellowBtn("In Báo Cáo");
-//        btnInBaoCao.setPreferredSize(new Dimension(110, 35));
-//
-//        panelBottom.add(btnXuatExcel);
-//        panelBottom.add(btnInBaoCao);
         main.add(panelBottom, BorderLayout.SOUTH);
         add(main, BorderLayout.CENTER);
     }
@@ -408,7 +396,7 @@ private DateRange getCustomDateRange() {
         g.gridy = 0;
         p.add(logo, g);
 
-        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Thống kê"};
+        String[] menu = {"Bán hàng", "Danh Mục", "Sản phẩm", "Size", "Nhân viên", "Khách hàng", "Hóa đơn", "Khuyến mãi", "Thống kê"};
         int y = 1;
 
         for (String m : menu) {
@@ -448,6 +436,14 @@ private DateRange getCustomDateRange() {
                         new KhachHangView().setVisible(true);
                         this.dispose();
                         break;
+                    case "Hóa đơn":
+                        new HoaDonView().setVisible(true);
+                        this.dispose();
+                        break;
+                    case "Khuyến mãi":
+                        new KhuyenMaiView().setVisible(true);
+                        this.dispose();
+                        break;
                     case "Thống kê":
                         break;
                 }
@@ -461,7 +457,7 @@ private DateRange getCustomDateRange() {
         g.weighty = 1;
         p.add(new JLabel(""), g);
 
-        JButton btnExit = new JButton("Thoát");
+        JButton btnExit = new JButton("Đăng xuất");
         btnExit.setPreferredSize(new Dimension(200, 50));
         btnExit.setBackground(COLOR_SIDEBAR);
         btnExit.setForeground(Color.WHITE);
@@ -470,12 +466,15 @@ private DateRange getCustomDateRange() {
         btnExit.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(
                     this,
-                    "Bạn có muốn thoát chương trình?",
+                    "Bạn có muốn đăng xuất?",
                     "Xác nhận",
                     JOptionPane.YES_NO_OPTION
             );
             if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
+                Utilities.Auth.clear();
+                Utilities.SessionUser.getInstance().setCurrentUser(null);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
         g.gridy = y;
