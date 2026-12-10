@@ -103,6 +103,7 @@ public class DanhMucView extends JFrame {
         JButton btnAdd = createYellowBtn("Thêm");
         JButton btnUpdate = createYellowBtn("Sửa");
         JButton btnDelete = createYellowBtn("Xóa");
+          btnDelete.setVisible(false);
         JButton btnReset = createYellowBtn("Reset");
 
         btnPanel.add(btnAdd);
@@ -276,7 +277,10 @@ public class DanhMucView extends JFrame {
                     loadTable(service.getAllView());
                     resetForm();
                 } else {
-                    JOptionPane.showMessageDialog(this, "Xóa thất bại!");
+                    JOptionPane.showMessageDialog(this,
+                        "Không thể xóa danh mục này! Danh mục có thể đang được sử dụng bởi sản phẩm.",
+                        "Không thể xóa",
+                        JOptionPane.WARNING_MESSAGE);
                 }
 
             } catch (Exception ex) {

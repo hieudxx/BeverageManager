@@ -141,6 +141,7 @@ public class NhanVienView extends JFrame {
         btnThem = btn("Thêm");
         btnSua = btn("Sửa");
         btnXoa = btn("Xóa");
+        btnXoa.setVisible(false);
         btnReset = btn("Reset");
 
         pnlButtons.add(btnThem);

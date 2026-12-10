@@ -3,6 +3,7 @@ package Repositories.impl;
 import DomainModels.DanhMuc;
 import Repositories.DanhMucRepository;
 import Utilities.DBConnect;
+import Utilities.DeleteConstraintException;
 import Utilities.JDBC_Helper;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -53,6 +54,9 @@ public class DanhMucRepositoryImpl implements DanhMucRepository {
             ps.setObject(3, dm.isTrangThaiHienThi());
 
             return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            DeleteConstraintException.throwIfConstraintViolation(e);
+            e.printStackTrace();
         } catch (Exception e) {
             e.printStackTrace();
         }

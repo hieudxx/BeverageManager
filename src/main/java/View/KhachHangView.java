@@ -99,6 +99,7 @@ public class KhachHangView extends JFrame {
         btnThem = createButton("Thêm");
         btnSua = createButton("Sửa");
         btnXoa = createButton("Xóa");
+        btnXoa.setVisible(false);
         btnReset = createButton("Reset");
 
         pnlBtn.add(btnThem);
@@ -417,7 +418,10 @@ public class KhachHangView extends JFrame {
                         loadDataToTable();
                         resetForm();
                     } else {
-                        JOptionPane.showMessageDialog(this, "❌ Xóa thất bại!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(this,
+                                "Không thể xóa khách hàng này! Khách hàng có thể đang có hóa đơn hoặc dữ liệu liên quan.",
+                                "Không thể xóa",
+                                JOptionPane.WARNING_MESSAGE);
                     }
                 } catch (Exception e) {
                     e.printStackTrace();

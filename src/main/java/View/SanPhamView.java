@@ -146,6 +146,7 @@ public class SanPhamView extends JFrame {
         JButton btnUpdate = createYellowBtn("Sửa");
         btnPanel.add(btnUpdate);
         JButton btnDelete = createYellowBtn("Xóa");
+          btnDelete.setVisible(false);
         btnPanel.add(btnDelete);
         JButton btnReset = createYellowBtn("Reset");
         btnPanel.add(btnReset);
@@ -406,7 +407,10 @@ public class SanPhamView extends JFrame {
                     loadTable(service.getAll());
                     clearForm();
                 } else {
-                    JOptionPane.showMessageDialog(this, "Xóa thất bại hoặc không tồn tại!");
+                    JOptionPane.showMessageDialog(this,
+                        "Không thể xóa sản phẩm này! Sản phẩm có thể đang được sử dụng trong size hoặc hóa đơn.",
+                        "Không thể xóa",
+                        JOptionPane.WARNING_MESSAGE);
                 }
 
             } catch (Exception ex) {

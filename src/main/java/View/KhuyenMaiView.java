@@ -112,6 +112,7 @@ public class KhuyenMaiView extends JFrame {
         JButton btnThem = createFormButton("Thêm");
         JButton btnSua = createFormButton("Sửa");
         JButton btnXoa = createFormButton("Xóa");
+        btnXoa.setVisible(false);
         JButton btnReset = createFormButton("Reset");
         pnlButtons.add(btnThem);
         pnlButtons.add(btnSua);
@@ -310,7 +311,15 @@ public class KhuyenMaiView extends JFrame {
     private void xoa() {
         if (selectedId < 0) { JOptionPane.showMessageDialog(this, "Chọn khuyến mãi cần ngừng!"); return; }
         if (JOptionPane.showConfirmDialog(this, "Ngừng khuyến mãi này?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            if (service.delete(selectedId)) { resetForm(); loadTable(); }
+            if (service.delete(selectedId)) {
+                JOptionPane.showMessageDialog(this, "Đã ngừng khuyến mãi thành công!");
+                resetForm(); loadTable();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Không thể ngừng khuyến mãi! Khuyến mãi có thể đang được sử dụng trong hóa đơn.",
+                        "Không thể ngừng",
+                        JOptionPane.WARNING_MESSAGE);
+            }
         }
     }
 

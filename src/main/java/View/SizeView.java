@@ -127,6 +127,7 @@ public class SizeView extends JFrame {
         JButton btnAdd = createYellowBtn("Thêm");
         JButton btnUpdate = createYellowBtn("Sửa");
         JButton btnDelete = createYellowBtn("Xóa");
+          btnDelete.setVisible(false);
         JButton btnReset = createYellowBtn("Reset");
 
         btnPanel.add(btnAdd);
@@ -196,7 +197,8 @@ public class SizeView extends JFrame {
         });
 
         btnAdd.addActionListener(e -> {
-            try {
+              try {
+            
                 String ma = taoMaSize();
                 txtMaSize.setText(ma);
                 String ten = txtTenSize.getText().trim();
@@ -331,7 +333,10 @@ public class SizeView extends JFrame {
                 loadTable(service.getAll());
                 resetForm();
             } else {
-                JOptionPane.showMessageDialog(this, "Xóa thất bại!");
+                JOptionPane.showMessageDialog(this,
+                            "Không thể xóa size này! Size có thể đang được sử dụng bởi sản phẩm hoặc hóa đơn.",
+                            "Không thể xóa",
+                            JOptionPane.WARNING_MESSAGE);
             }
         });
 
