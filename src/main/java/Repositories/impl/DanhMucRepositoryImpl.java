@@ -21,7 +21,7 @@ public class DanhMucRepositoryImpl implements DanhMucRepository {
     private static final String UPDATE_SQL
             = "UPDATE DanhMuc SET ten_Danh_Muc = ?, trang_Thai_Hien_Thi = ? WHERE ma_Danh_Muc = ?";
     private static final String DELETE_SQL
-            = "DELETE FROM DanhMuc WHERE ma_Danh_Muc = ?";
+            = "UPDATE DanhMuc SET trang_Thai_Hien_Thi = 0 WHERE ma_Danh_Muc = ?";
     private static final String GET_ALL_BY_TRANGTHAI
             = "SELECT [id], [ma_Danh_Muc], [ten_Danh_Muc], [trang_Thai_Hien_Thi] FROM [dbo].[DanhMuc] WHERE trang_Thai_Hien_Thi = 1";
 

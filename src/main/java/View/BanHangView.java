@@ -1197,7 +1197,13 @@ public class BanHangView extends JFrame {
             hd.setTienThanhToan(tienKhachDua);
             if (cboKhuyenMai != null && cboKhuyenMai.getSelectedItem() instanceof KhuyenMai) {
                 KhuyenMai kmChon = (KhuyenMai) cboKhuyenMai.getSelectedItem();
-                hd.setIdKhuyenMai(kmChon.getId());
+                BigDecimal toiThieuKm = kmChon.getHoaDonToiThieu() == null ? BigDecimal.ZERO : kmChon.getHoaDonToiThieu();
+                if (tongTienGoc.compareTo(toiThieuKm) >= 0
+                        && khuyenMaiService.kiemTraConHanDung(kmChon.getId())) {
+                    hd.setIdKhuyenMai(kmChon.getId());
+                } else {
+                    hd.setIdKhuyenMai(null);
+                }
                 hd.setTongTienGiam(tongTienGiamHienTai);
             } else {
                 hd.setIdKhuyenMai(null);

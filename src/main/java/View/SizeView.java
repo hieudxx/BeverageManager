@@ -127,7 +127,7 @@ public class SizeView extends JFrame {
         JButton btnAdd = createYellowBtn("Thêm");
         JButton btnUpdate = createYellowBtn("Sửa");
         JButton btnDelete = createYellowBtn("Xóa");
-          btnDelete.setVisible(false);
+          
         JButton btnReset = createYellowBtn("Reset");
 
         btnPanel.add(btnAdd);
@@ -316,7 +316,7 @@ public class SizeView extends JFrame {
 
             int confirm = JOptionPane.showConfirmDialog(
                     this,
-                    "Bạn có chắc muốn xóa?",
+                    "Xóa mềm size này? Size sẽ bị ẩn khỏi bán hàng nhưng vẫn lưu trong cơ sở dữ liệu.",
                     "Xác nhận",
                     JOptionPane.YES_NO_OPTION
             );
@@ -329,12 +329,12 @@ public class SizeView extends JFrame {
             String maSize = model.getValueAt(row, 1).toString();
 
             if (service.delete(maSize)) {
-                JOptionPane.showMessageDialog(this, "Xóa thành công!");
+                JOptionPane.showMessageDialog(this, "Đã ẩn size khỏi bán hàng.");
                 loadTable(service.getAll());
                 resetForm();
             } else {
                 JOptionPane.showMessageDialog(this,
-                            "Không thể xóa size này! Size có thể đang được sử dụng bởi sản phẩm hoặc hóa đơn.",
+                            "Không thể cập nhật trạng thái size.",
                             "Không thể xóa",
                             JOptionPane.WARNING_MESSAGE);
             }

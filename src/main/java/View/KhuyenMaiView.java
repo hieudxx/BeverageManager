@@ -112,7 +112,6 @@ public class KhuyenMaiView extends JFrame {
         JButton btnThem = createFormButton("Thêm");
         JButton btnSua = createFormButton("Sửa");
         JButton btnXoa = createFormButton("Xóa");
-        btnXoa.setVisible(false);
         JButton btnReset = createFormButton("Reset");
         pnlButtons.add(btnThem);
         pnlButtons.add(btnSua);

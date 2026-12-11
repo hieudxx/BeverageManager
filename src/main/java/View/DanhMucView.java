@@ -103,7 +103,7 @@ public class DanhMucView extends JFrame {
         JButton btnAdd = createYellowBtn("Thêm");
         JButton btnUpdate = createYellowBtn("Sửa");
         JButton btnDelete = createYellowBtn("Xóa");
-          btnDelete.setVisible(false);
+          
         JButton btnReset = createYellowBtn("Reset");
 
         btnPanel.add(btnAdd);
@@ -261,7 +261,7 @@ public class DanhMucView extends JFrame {
 
                 int confirm = JOptionPane.showConfirmDialog(
                         this,
-                        "Bạn có chắc muốn xóa?",
+                        "Xóa mềm danh mục này? Danh mục sẽ được ẩn khỏi bán hàng nhưng vẫn lưu trong cơ sở dữ liệu.",
                         "Xác nhận",
                         JOptionPane.YES_NO_OPTION
                 );
@@ -273,12 +273,12 @@ public class DanhMucView extends JFrame {
                 boolean check = service.delete(maDM);
 
                 if (check) {
-                    JOptionPane.showMessageDialog(this, "Xóa thành công!");
+                    JOptionPane.showMessageDialog(this, "Đã ẩn danh mục khỏi bán hàng.");
                     loadTable(service.getAllView());
                     resetForm();
                 } else {
                     JOptionPane.showMessageDialog(this,
-                        "Không thể xóa danh mục này! Danh mục có thể đang được sử dụng bởi sản phẩm.",
+                        "Không thể cập nhật trạng thái danh mục.",
                         "Không thể xóa",
                         JOptionPane.WARNING_MESSAGE);
                 }

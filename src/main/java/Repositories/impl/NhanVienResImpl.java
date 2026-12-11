@@ -47,8 +47,19 @@ public class NhanVienResImpl implements NhanVienRepository {
             return false;
         } else {
             String sql = "insert into NhanVien(ma_nhan_vien, ten_dang_nhap, mat_khau, ho_ten, vai_tro, trang_thai_lam_viec) values (?,?,?,?,?,?)";
-            JDBC_Helper.updateTongQuat(sql, nv.getMaNhanVien(), nv.getTenDangNhap(), PasswordUtil.hash(nv.getMatKhau()), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai());
-            return true;
+            try {
+                return JDBC_Helper.updateOrThrow(sql, nv.getMaNhanVien(), nv.getTenDangNhap(), PasswordUtil.hash(nv.getMatKhau()), nv.getHoTen(), nv.getVaiTro(), nv.isTrangThai()) > 0;
+            } catch (SQLException e) {
+                String msg = e.getMessage() == null ? "" : e.getMessage().toLowerCase();
+                if (e.getErrorCode() == 2601 || e.getErrorCode() == 2627 || msg.contains("duplicate")) {
+                    JOptionPane.showMessageDialog(null, "Mã nhân viên hoặc tài khoản đã tồn tại");
+                } else {
+                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(null, "Thêm nhân viên thất bại!");
+                }
+                return false;
+            }
+
         }
     }
 
@@ -93,8 +104,20 @@ public class NhanVienResImpl implements NhanVienRepository {
     }
 
     public boolean isEmployIdDuplicate(String maNhanVien) {
-        NhanVien nv = getByTenDangNhap(maNhanVien);
+        NhanVien nv = getByMaNhanVien(maNhanVien);
         return nv != null;
+    }
+
+    public NhanVien getByMaNhanVien(String maNhanVien) {
+        String sql = "select id, ma_nhan_vien, ten_dang_nhap, mat_khau, ho_ten, vai_tro, trang_thai_lam_viec from NhanVien where ma_nhan_vien = ?";
+        try (ResultSet rs = JDBC_Helper.selectTongQuat(sql, maNhanVien)) {
+            if (rs != null && rs.next()) {
+                return new NhanVien(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6), rs.getBoolean(7));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public boolean isUsernameDuplicate(String tenDangNhap) {

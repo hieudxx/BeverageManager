@@ -57,6 +57,9 @@ public class KhachHangResImpl implements KhachHangRepository {
 
     @Override
     public boolean add(KhachHang kh) {
+        if (getBySdt(kh.getSoDienThoai()) != null) {
+            throw new RuntimeException("Số điện thoại đã tồn tại!");
+        }
         String sql = "INSERT INTO KhachHang "
                 + "(ma_khach_hang, so_dien_thoai, ho_ten, trang_thai, diem_tich_luy, tong_chi_tieu, id_hang_thanh_vien) "
                 + "VALUES (?, ?, ?, 1, 0, 0, "
@@ -80,14 +83,14 @@ public class KhachHangResImpl implements KhachHangRepository {
     }
 
     private RuntimeException chuyenLoi(SQLException e, String thongBaoMacDinh) {
-        String msg = e.getMessage();
-        if (msg != null) {
-            if (msg.contains("sdt_active")) {
-                return new RuntimeException("Số điện thoại đã tồn tại!");
-            }
-            if (msg.contains("ma_kh_active")) {
-                return new RuntimeException("Mã khách hàng đã tồn tại!");
-            }
+        String msg = e.getMessage() == null ? "" : e.getMessage().toLowerCase();
+        if (msg.contains("sdt_active") || msg.contains("so_dien_thoai")
+                || msg.contains("duplicate") || msg.contains("unique")
+                || e.getErrorCode() == 2601 || e.getErrorCode() == 2627) {
+            return new RuntimeException("Số điện thoại đã tồn tại!");
+        }
+        if (msg.contains("ma_kh_active") || msg.contains("ma_khach_hang")) {
+            return new RuntimeException("Mã khách hàng đã tồn tại!");
         }
         e.printStackTrace();
         return new RuntimeException(thongBaoMacDinh);

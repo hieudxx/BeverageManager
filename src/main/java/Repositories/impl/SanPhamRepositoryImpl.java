@@ -125,7 +125,7 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
     @Override
     public boolean delete(String maSP){
         try{
-            String sql = "DELETE FROM SanPham WHERE ma_san_pham=?";
+            String sql = "UPDATE SanPham SET trang_thai_hien_thi = 0, dang_ban = 0 WHERE ma_san_pham=?";
             int result = JDBC_Helper.updateOrThrow(sql, maSP);
             return result > 0;
         } catch (SQLException e) {

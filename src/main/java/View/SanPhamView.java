@@ -146,7 +146,7 @@ public class SanPhamView extends JFrame {
         JButton btnUpdate = createYellowBtn("Sửa");
         btnPanel.add(btnUpdate);
         JButton btnDelete = createYellowBtn("Xóa");
-          btnDelete.setVisible(false);
+          
         btnPanel.add(btnDelete);
         JButton btnReset = createYellowBtn("Reset");
         btnPanel.add(btnReset);
@@ -391,7 +391,7 @@ public class SanPhamView extends JFrame {
 
                 int confirm = JOptionPane.showConfirmDialog(
                         this,
-                        "Bạn có chắc muốn xóa sản phẩm này?",
+                        "Xóa mềm sản phẩm này? Sản phẩm sẽ ngừng bán nhưng vẫn lưu trong cơ sở dữ liệu.",
                         "Xác nhận xóa",
                         JOptionPane.YES_NO_OPTION
                 );
@@ -403,12 +403,12 @@ public class SanPhamView extends JFrame {
                 boolean result = service.delete(ma);
 
                 if (result) {
-                    JOptionPane.showMessageDialog(this, "Xóa thành công!");
+                    JOptionPane.showMessageDialog(this, "Đã ngừng bán và ẩn sản phẩm.");
                     loadTable(service.getAll());
                     clearForm();
                 } else {
                     JOptionPane.showMessageDialog(this,
-                        "Không thể xóa sản phẩm này! Sản phẩm có thể đang được sử dụng trong size hoặc hóa đơn.",
+                        "Không thể cập nhật trạng thái sản phẩm.",
                         "Không thể xóa",
                         JOptionPane.WARNING_MESSAGE);
                 }

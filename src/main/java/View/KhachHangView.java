@@ -99,7 +99,7 @@ public class KhachHangView extends JFrame {
         btnThem = createButton("Thêm");
         btnSua = createButton("Sửa");
         btnXoa = createButton("Xóa");
-        btnXoa.setVisible(false);
+        
         btnReset = createButton("Reset");
 
         pnlBtn.add(btnThem);

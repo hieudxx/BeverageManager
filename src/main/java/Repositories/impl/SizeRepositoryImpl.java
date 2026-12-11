@@ -30,7 +30,7 @@ public class SizeRepositoryImpl implements SizeRepository {
     private static final String UPDATE_SQL
             = "UPDATE SizeSanPham SET ma_size=?, id_san_pham=?, ten_size=?, gia_chenh_lech=?, trang_thai_hien_thi=? WHERE ma_size=?";
     private static final String DELETE_SQL
-            = "DELETE FROM SizeSanPham WHERE ma_size=?";
+            = "UPDATE SizeSanPham SET trang_thai_hien_thi = 0 WHERE ma_size=?";
 
     @Override
     public List<SizeViewModel> getAll() {
