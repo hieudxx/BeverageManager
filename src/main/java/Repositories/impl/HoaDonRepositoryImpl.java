@@ -168,6 +168,17 @@ public class HoaDonRepositoryImpl implements HoaDonRepository {
                 }
             }
 
+            try (PreparedStatement ps = con.prepareStatement(
+                    "SELECT COUNT(*) FROM HoaDonChiTiet WHERE id_hoa_don = ?")) {
+                ps.setInt(1, idHoaDon);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next() || rs.getInt(1) == 0) {
+                        con.rollback();
+                        return -3;
+                    }
+                }
+            }
+
             if (idKhachHang != null) {
                 String capNhatKhach = "UPDATE KhachHang SET "
                         + "tong_chi_tieu = COALESCE(tong_chi_tieu, 0) + ?, "

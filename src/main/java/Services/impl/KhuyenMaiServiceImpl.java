@@ -41,6 +41,11 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
     }
 
     @Override
+    public boolean daDuocApDung(int idKhuyenMai) {
+        return repository.daDuocApDung(idKhuyenMai);
+    }
+
+    @Override
     public boolean kiemTraConHanDung(int idKhuyenMai) {
         return repository.kiemTraConHanDung(idKhuyenMai);
     }

@@ -451,7 +451,12 @@ public class NhanVienView extends JFrame {
 
             int choice = JOptionPane.showConfirmDialog(this, "Có muốn sửa nhân viên không ?", "Xác nhận", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (choice == JOptionPane.YES_OPTION) {
-                if (INvService.update(maNv, getDataFromForm(maNv)) == 1) {
+                int updateResult = INvService.update(maNv, getDataFromForm(maNv));
+                if (updateResult == -1) {
+                    JOptionPane.showMessageDialog(this, "Tài khoản này đã được nhân viên khác sử dụng.", "Trùng tài khoản", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                if (updateResult == 1) {
                     JOptionPane.showMessageDialog(this, "✅ Sửa thành công!");
                     loadDataToTable();
                     resetForm();

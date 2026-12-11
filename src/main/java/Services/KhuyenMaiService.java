@@ -10,5 +10,6 @@ public interface KhuyenMaiService {
     boolean update(KhuyenMai khuyenMai);
     boolean delete(int id);
     int getSoLanDaDung(int idKhuyenMai);
+    boolean daDuocApDung(int idKhuyenMai);
     boolean kiemTraConHanDung(int idKhuyenMai);
 }

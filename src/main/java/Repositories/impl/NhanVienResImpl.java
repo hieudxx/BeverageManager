@@ -65,6 +65,11 @@ public class NhanVienResImpl implements NhanVienRepository {
 
     @Override
     public int update(String id, NhanVien nv) {
+        NhanVien accountOwner = getOne(nv.getTenDangNhap());
+        if (accountOwner != null && !id.equalsIgnoreCase(accountOwner.getMaNhanVien())) {
+            return -1;
+        }
+
         String matKhau = nv.getMatKhau();
         if (matKhau == null || matKhau.isEmpty()) {
             String sql = "update NhanVien set ten_dang_nhap = ?, ho_ten = ?, vai_tro = ?, trang_thai_lam_viec = ? where ma_nhan_vien = ? ";

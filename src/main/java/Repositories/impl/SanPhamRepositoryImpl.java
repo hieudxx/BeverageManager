@@ -17,7 +17,7 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
     @Override
     public List<SanPhamViewModel> getAll() {
         List<SanPhamViewModel> listSP = new ArrayList<>();
-        String query = "select sp.id,ma_san_pham, ten_san_pham, gia_co_ban, hinh_anh,dang_ban,sp.trang_thai_hien_thi, dm.ten_danh_muc  \n"
+        String query = "select sp.id,ma_san_pham, ten_san_pham, gia_co_ban, hinh_anh,dang_ban,sp.trang_thai_hien_thi, dm.ten_danh_muc, dm.trang_Thai_Hien_Thi AS danh_muc_hien_thi  \n"
                 + "from SanPham sp join DanhMuc dm on sp.id_danh_muc=dm.id ";
         ResultSet rs = JDBC_Helper.selectTongQuat(query);
         try {
@@ -31,6 +31,7 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
                 sp.setDangBan(rs.getBoolean("dang_ban"));
                 sp.setTrangThaiHienThi(rs.getBoolean("trang_thai_hien_thi"));
                 sp.setTenDanhMuc(rs.getString("ten_danh_muc"));
+                sp.setDanhMucHienThi(rs.getBoolean("danh_muc_hien_thi"));
                 listSP.add(sp);
             }
             return listSP;
@@ -42,7 +43,7 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
 
     @Override
     public SanPhamViewModel getOne(String ma) {
-        String query = "SELECT sp.id, ma_san_pham, ten_san_pham, gia_co_ban, hinh_anh, dang_ban, sp.trang_thai_hien_thi, dm.ten_danh_muc "
+        String query = "SELECT sp.id, ma_san_pham, ten_san_pham, gia_co_ban, hinh_anh, dang_ban, sp.trang_thai_hien_thi, dm.ten_danh_muc, dm.trang_Thai_Hien_Thi AS danh_muc_hien_thi "
                 + "FROM SanPham sp JOIN DanhMuc dm ON sp.id_danh_muc = dm.id "
                 + "WHERE ma_san_pham = ?";
 
@@ -60,6 +61,7 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
                 sp.setDangBan(rs.getBoolean("dang_ban"));
                 sp.setTrangThaiHienThi(rs.getBoolean("trang_thai_hien_thi"));
                 sp.setTenDanhMuc(rs.getString("ten_danh_muc"));
+                sp.setDanhMucHienThi(rs.getBoolean("danh_muc_hien_thi"));
 
                 return sp;
             }
@@ -79,6 +81,9 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
 
     @Override
     public boolean add(SanPham sp) {
+        if (sp == null || sp.getGiaCoBan() == null || sp.getGiaCoBan().signum() < 0) {
+            return false;
+        }
         if (check_trung_ma(sp.getMaSanPham())) {
             JOptionPane.showMessageDialog(null, "Đã tồn tại sản phẩm");
             return false;
@@ -103,6 +108,9 @@ public class SanPhamRepositoryImpl implements SanPhamRepository {
     @Override
     public boolean update(SanPham sp) {
         try{
+            if (sp == null || sp.getGiaCoBan() == null || sp.getGiaCoBan().signum() < 0) {
+                return false;
+            }
             String sql = "UPDATE SanPham SET id_danh_muc=?, ten_san_pham=?, gia_co_ban=?, hinh_anh=?, dang_ban=?, trang_thai_hien_thi=? WHERE ma_san_pham=?";
 
             int result = JDBC_Helper.updateTongQuat(

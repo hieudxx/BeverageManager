@@ -380,7 +380,9 @@ public class BanHangView extends JFrame {
 
         for (SanPhamViewModel sp : allProducts) {
 
-            boolean isPublic = sp.isDangBan() && sp.isTrangThaiHienThi();
+            boolean isPublic = sp.isDangBan()
+                    && sp.isTrangThaiHienThi()
+                    && sp.isDanhMucHienThi();
 
             boolean matchesName = sp.getTenSanPham().toLowerCase().contains(keyword);
 
@@ -1147,6 +1149,16 @@ public class BanHangView extends JFrame {
         }
 
         try {
+            List<HoaDonChiTiet> chiTietHoaDon = hdctService.selectByID(hd.getId());
+            if (chiTietHoaDon == null) {
+                JOptionPane.showMessageDialog(this, "Không thể kiểm tra giỏ hàng. Vui lòng thử lại.");
+                return;
+            }
+            if (chiTietHoaDon.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Giỏ hàng đang trống. Vui lòng thêm sản phẩm trước khi thanh toán.");
+                return;
+            }
+
             String hinhThuc = cboHinhThucThanhToan.getSelectedItem().toString();
 
             String sKhachDua = txtTienKhachDua.getText().trim().replaceAll("[^0-9]", "");
@@ -1253,7 +1265,9 @@ public class BanHangView extends JFrame {
                 dtmCart.setRowCount(0);
                 lamMoiGiaoDien();
             } else {
-                if (check == -2) {
+                if (check == -3) {
+                    JOptionPane.showMessageDialog(this, "Giỏ hàng đang trống. Vui lòng thêm sản phẩm trước khi thanh toán.");
+                } else if (check == -2) {
                   JOptionPane.showMessageDialog(this, "Khách hàng không đủ điểm để đổi hoặc chưa được gắn với hóa đơn.");
               } else if (check == 0) {
                   JOptionPane.showMessageDialog(this, "Hóa đơn không còn ở trạng thái chờ thanh toán.");

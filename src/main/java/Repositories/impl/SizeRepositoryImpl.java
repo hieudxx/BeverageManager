@@ -63,6 +63,9 @@ public class SizeRepositoryImpl implements SizeRepository {
     @Override
 
     public boolean add(Size s) {
+        if (s == null || s.getGiaChenhLech() == null || s.getGiaChenhLech().signum() < 0) {
+            return false;
+        }
         try (
                 Connection con = DBConnect.getConnect(); PreparedStatement ps = con.prepareStatement(INSERT_SQL);) {
             ps.setString(1, s.getMaSize());
@@ -80,6 +83,9 @@ public class SizeRepositoryImpl implements SizeRepository {
     }
 
     public boolean update(Size s, String maS) {
+        if (s == null || s.getGiaChenhLech() == null || s.getGiaChenhLech().signum() < 0) {
+            return false;
+        }
         try (
                 Connection con = DBConnect.getConnect(); PreparedStatement ps = con.prepareStatement(UPDATE_SQL);) {
             ps.setString(1, s.getMaSize());

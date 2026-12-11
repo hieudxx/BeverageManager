@@ -13,6 +13,7 @@ public class SanPhamViewModel {
     private String hinhAnh;
     private boolean dangBan;
     private boolean trangThaiHienThi;
+    private boolean danhMucHienThi;
     private String tenSize;
     private BigDecimal giaChenhLech;
     
@@ -96,6 +97,14 @@ public class SanPhamViewModel {
 
     public void setTrangThaiHienThi(boolean trangThaiHienThi) {
         this.trangThaiHienThi = trangThaiHienThi;
+    }
+
+    public boolean isDanhMucHienThi() {
+        return danhMucHienThi;
+    }
+
+    public void setDanhMucHienThi(boolean danhMucHienThi) {
+        this.danhMucHienThi = danhMucHienThi;
     }
 
     public String getTenSize() {

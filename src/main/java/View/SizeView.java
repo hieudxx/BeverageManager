@@ -222,6 +222,10 @@ public class SizeView extends JFrame {
                 }
 
                 BigDecimal gia = new BigDecimal(giaStr);
+                if (gia.signum() < 0) {
+                    JOptionPane.showMessageDialog(this, "Giá chênh lệch không được âm.", "Giá không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
 
                 SanPham sp = new SanPham();
                 sp.setId(spRes.getId());
@@ -274,6 +278,10 @@ public class SizeView extends JFrame {
                 }
 
                 BigDecimal gia = new BigDecimal(giaStr);
+                if (gia.signum() < 0) {
+                    JOptionPane.showMessageDialog(this, "Giá chênh lệch không được âm.", "Giá không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
                 boolean trangThai = cboTrangThai.getSelectedItem().equals("Hiển thị");
 
                 SanPham sp = new SanPham();

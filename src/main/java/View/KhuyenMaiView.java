@@ -61,6 +61,7 @@ public class KhuyenMaiView extends JFrame {
         topMain.add(title);
 
         txtMa = new JTextField(20);
+        txtMa.setText(taoMaKhuyenMaiMoi());
         txtTen = new JTextField(20);
         txtGiaTri = new JTextField(20);
         txtToiThieu = new JTextField(20);
@@ -78,18 +79,16 @@ public class KhuyenMaiView extends JFrame {
         f.weightx = 0.15;
 
         String[][] labels = {
-            {"Mã khuyến mãi", "Tên khuyến mãi"},
-            {"Loại giảm", "Giá trị giảm"},
-            {"Đơn tối thiểu", "Ngày bắt đầu"},
-            {"Ngày kết thúc", "Giới hạn lượt dùng"},
-            {"Trạng thái", null}
+            {"Tên khuyến mãi", "Loại giảm"},
+            {"Giá trị giảm", "Đơn tối thiểu"},
+            {"Ngày bắt đầu", "Ngày kết thúc"},
+            {"Giới hạn lượt dùng", "Trạng thái"}
         };
         JComponent[][] inputs = {
-            {txtMa, txtTen},
-            {cboLoai, txtGiaTri},
-            {txtToiThieu, txtBatDau},
-            {txtKetThuc, txtGioiHan},
-            {cboTrangThai, null}
+            {txtTen, cboLoai},
+            {txtGiaTri, txtToiThieu},
+            {txtBatDau, txtKetThuc},
+            {txtGioiHan, cboTrangThai}
         };
         for (int row = 0; row < labels.length; row++) {
             for (int pair = 0; pair < labels[row].length; pair++) {
@@ -130,7 +129,7 @@ public class KhuyenMaiView extends JFrame {
         main.add(topMain, BorderLayout.NORTH);
 
         model = new DefaultTableModel(new String[]{"ID", "Mã", "Tên", "Loại", "Giá trị", "Tối thiểu",
-                "Bắt đầu", "Kết thúc", "Giới hạn", "Trạng thái"}, 0) {
+            "Bắt đầu", "Kết thúc", "Giới hạn", "Trạng thái"}, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {
                 return false;
@@ -165,14 +164,13 @@ public class KhuyenMaiView extends JFrame {
         btnReset.addActionListener(e -> resetForm());
         btnTim.addActionListener(e -> loadTable());
         txtTim.addActionListener(e -> loadTable());
-        
+
     }
 
     private JButton createFormButton(String text) {
         JButton button = new JButton(text);
         button.setBackground(new Color(255, 215, 0));
-        
-        
+
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return button;
     }
@@ -182,7 +180,9 @@ public class KhuyenMaiView extends JFrame {
         p.setPreferredSize(new Dimension(200, 0));
         p.setBackground(COLOR_SIDEBAR);
         GridBagConstraints g = new GridBagConstraints();
-        g.gridx = 0; g.gridy = 0; g.fill = GridBagConstraints.HORIZONTAL;
+        g.gridx = 0;
+        g.gridy = 0;
+        g.fill = GridBagConstraints.HORIZONTAL;
 
         JPanel logo = new JPanel(new BorderLayout());
         logo.setBackground(new Color(255, 204, 0));
@@ -200,43 +200,68 @@ public class KhuyenMaiView extends JFrame {
         for (String item : menu) {
             JButton btn = new JButton(item);
             btn.setPreferredSize(new Dimension(200, 60));
-            btn.setContentAreaFilled(false); btn.setOpaque(true); btn.setFocusPainted(false);
+            btn.setContentAreaFilled(false);
+            btn.setOpaque(true);
+            btn.setFocusPainted(false);
             btn.setBackground(item.equals("Khuyến mãi") ? COLOR_ORANGE_ACTIVE : COLOR_SIDEBAR);
-            btn.setForeground(Color.WHITE); btn.setFont(new Font("Arial", Font.BOLD, 14));
+            btn.setForeground(Color.WHITE);
+            btn.setFont(new Font("Arial", Font.BOLD, 14));
             btn.setBorder(new MatteBorder(0, 0, 1, 0, Color.DARK_GRAY));
             btn.addActionListener(e -> moManHinh(item));
             g.gridy = y++;
             p.add(btn, g);
         }
 
-        g.gridy = y++; g.weighty = 1;
+        g.gridy = y++;
+        g.weighty = 1;
         p.add(new JLabel(""), g);
         JButton btnLogout = new JButton("Đăng xuất");
         btnLogout.setPreferredSize(new Dimension(200, 50));
-        btnLogout.setBackground(COLOR_SIDEBAR); btnLogout.setForeground(Color.WHITE);
+        btnLogout.setBackground(COLOR_SIDEBAR);
+        btnLogout.setForeground(Color.WHITE);
         btnLogout.setBorder(new MatteBorder(1, 0, 0, 0, Color.DARK_GRAY));
         btnLogout.addActionListener(e -> {
             if (JOptionPane.showConfirmDialog(this, "Bạn có muốn đăng xuất?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                 Utilities.Auth.clear();
                 Utilities.SessionUser.getInstance().setCurrentUser(null);
-                dispose(); new DangNhap().setVisible(true);
+                dispose();
+                new DangNhap().setVisible(true);
             }
         });
-        g.gridy = y; g.weighty = 0; p.add(btnLogout, g);
+        g.gridy = y;
+        g.weighty = 0;
+        p.add(btnLogout, g);
         return p;
     }
 
     private void moManHinh(String item) {
         switch (item) {
-            case "Bán hàng": new BanHangView().setVisible(true); break;
-            case "Danh Mục": new DanhMucView().setVisible(true); break;
-            case "Sản phẩm": new SanPhamView().setVisible(true); break;
-            case "Size": new SizeView().setVisible(true); break;
-            case "Nhân viên": new NhanVienView().setVisible(true); break;
-            case "Khách hàng": new KhachHangView().setVisible(true); break;
-            case "Hóa đơn": new HoaDonView().setVisible(true); break;
-            case "Thống kê": new ThongKeView().setVisible(true); break;
-            default: return;
+            case "Bán hàng":
+                new BanHangView().setVisible(true);
+                break;
+            case "Danh Mục":
+                new DanhMucView().setVisible(true);
+                break;
+            case "Sản phẩm":
+                new SanPhamView().setVisible(true);
+                break;
+            case "Size":
+                new SizeView().setVisible(true);
+                break;
+            case "Nhân viên":
+                new NhanVienView().setVisible(true);
+                break;
+            case "Khách hàng":
+                new KhachHangView().setVisible(true);
+                break;
+            case "Hóa đơn":
+                new HoaDonView().setVisible(true);
+                break;
+            case "Thống kê":
+                new ThongKeView().setVisible(true);
+                break;
+            default:
+                return;
         }
         dispose();
     }
@@ -250,13 +275,15 @@ public class KhuyenMaiView extends JFrame {
             for (KhuyenMai km : list) {
                 if (!keyword.isEmpty()
                         && !(km.getMaKhuyenMai() != null && km.getMaKhuyenMai().toLowerCase().contains(keyword))
-                        && !(km.getTenKhuyenMai() != null && km.getTenKhuyenMai().toLowerCase().contains(keyword))) continue;
+                        && !(km.getTenKhuyenMai() != null && km.getTenKhuyenMai().toLowerCase().contains(keyword))) {
+                    continue;
+                }
                 model.addRow(new Object[]{km.getId(), km.getMaKhuyenMai(), km.getTenKhuyenMai(), hienThiLoaiGiam(km.getLoaiGiam()),
-                        formatNumber(km.getGiaTriGiam()), formatMoney(km.getHoaDonToiThieu()),
-                        km.getNgayBatDau() == null ? "" : km.getNgayBatDau().format(fmt),
-                        km.getNgayKetThuc() == null ? "" : km.getNgayKetThuc().format(fmt),
-                        km.getGioiHanSuDung() == null ? "Không giới hạn" : km.getGioiHanSuDung(),
-                        km.isTrangThai() ? "Đang hoạt động" : "Ngừng hoạt động"});
+                    formatNumber(km.getGiaTriGiam()), formatMoney(km.getHoaDonToiThieu()),
+                    km.getNgayBatDau() == null ? "" : km.getNgayBatDau().format(fmt),
+                    km.getNgayKetThuc() == null ? "" : km.getNgayKetThuc().format(fmt),
+                    km.getGioiHanSuDung() == null ? "Không giới hạn" : km.getGioiHanSuDung(),
+                    km.isTrangThai() ? "Đang hoạt động" : "Ngừng hoạt động"});
             }
         }
     }
@@ -265,14 +292,30 @@ public class KhuyenMaiView extends JFrame {
         try {
             KhuyenMai km = new KhuyenMai();
             km.setId(selectedId);
-            km.setMaKhuyenMai(txtMa.getText().trim());
+            km.setMaKhuyenMai(selectedId < 0 ? taoMaKhuyenMaiMoi() : txtMa.getText().trim());
             km.setTenKhuyenMai(txtTen.getText().trim());
             km.setLoaiGiam("Phần trăm".equals(cboLoai.getSelectedItem()) ? "PHAN_TRAM" : "TIEN_MAT");
-            km.setGiaTriGiam(new BigDecimal(txtGiaTri.getText().trim()));
+            BigDecimal giaTriGiam = new BigDecimal(txtGiaTri.getText().trim());
+            if (giaTriGiam.signum() < 0) {
+                JOptionPane.showMessageDialog(this, "Giá trị khuyến mãi không được âm.", "Giá trị không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                return null;
+            }
+            if ("PHAN_TRAM".equals(km.getLoaiGiam()) && giaTriGiam.compareTo(new BigDecimal("100")) > 0) {
+                JOptionPane.showMessageDialog(this, "Khuyến mãi phần trăm không được vượt quá 100%.", "Giá trị không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                return null;
+            }
+            km.setGiaTriGiam(giaTriGiam);
             km.setHoaDonToiThieu(txtToiThieu.getText().trim().isEmpty()
                     ? BigDecimal.ZERO : new BigDecimal(txtToiThieu.getText().trim()));
-            km.setNgayBatDau(LocalDateTime.parse(txtBatDau.getText().trim(), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
-            km.setNgayKetThuc(LocalDateTime.parse(txtKetThuc.getText().trim(), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")));
+            LocalDateTime ngayBatDau = LocalDateTime.parse(txtBatDau.getText().trim(), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+            LocalDateTime ngayKetThuc = LocalDateTime.parse(txtKetThuc.getText().trim(), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+            if (ngayKetThuc.isBefore(ngayBatDau)) {
+                JOptionPane.showMessageDialog(this, "Ngày kết thúc không được trước ngày bắt đầu.", "Thời gian không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                return null;
+            }
+            km.setNgayBatDau(ngayBatDau);
+            km.setNgayKetThuc(ngayKetThuc);
+
             km.setGioiHanSuDung(txtGioiHan.getText().trim().isEmpty()
                     ? null : Integer.valueOf(txtGioiHan.getText().trim()));
             km.setTrangThai("Đang hoạt động".equals(cboTrangThai.getSelectedItem()));
@@ -286,33 +329,53 @@ public class KhuyenMaiView extends JFrame {
 
     private void them() {
         KhuyenMai km = getFormData();
-        if (km == null) return;
+        if (km == null) {
+            return;
+        }
         if (service.add(km)) {
             JOptionPane.showMessageDialog(this, "Thêm khuyến mãi thành công!");
-            resetForm(); loadTable();
+            resetForm();
+            loadTable();
         } else {
             JOptionPane.showMessageDialog(this, "Thêm thất bại! Kiểm tra mã khuyến mãi trùng hoặc cấu trúc database.");
         }
     }
 
     private void sua() {
-        if (selectedId < 0) { JOptionPane.showMessageDialog(this, "Chọn khuyến mãi cần sửa!"); return; }
+        if (selectedId < 0) {
+            JOptionPane.showMessageDialog(this, "Chọn khuyến mãi cần sửa!");
+            return;
+        }
+        if (service.daDuocApDung(selectedId)) {
+            JOptionPane.showMessageDialog(this,
+                    "Khuyến mãi đã được áp dụng trong hóa đơn nên không thể cập nhật thông tin.",
+                    "Không thể cập nhật",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         KhuyenMai km = getFormData();
-        if (km == null) return;
+        if (km == null) {
+            return;
+        }
         if (service.update(km)) {
             JOptionPane.showMessageDialog(this, "Cập nhật thành công!");
-            resetForm(); loadTable();
+            resetForm();
+            loadTable();
         } else {
             JOptionPane.showMessageDialog(this, "Cập nhật thất bại!");
         }
     }
 
     private void xoa() {
-        if (selectedId < 0) { JOptionPane.showMessageDialog(this, "Chọn khuyến mãi cần ngừng!"); return; }
+        if (selectedId < 0) {
+            JOptionPane.showMessageDialog(this, "Chọn khuyến mãi cần ngừng!");
+            return;
+        }
         if (JOptionPane.showConfirmDialog(this, "Ngừng khuyến mãi này?", "Xác nhận", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             if (service.delete(selectedId)) {
                 JOptionPane.showMessageDialog(this, "Đã ngừng khuyến mãi thành công!");
-                resetForm(); loadTable();
+                resetForm();
+                loadTable();
             } else {
                 JOptionPane.showMessageDialog(this,
                         "Không thể ngừng khuyến mãi! Khuyến mãi có thể đang được sử dụng trong hóa đơn.",
@@ -324,11 +387,14 @@ public class KhuyenMaiView extends JFrame {
 
     private void chonDong() {
         int row = table.getSelectedRow();
-        if (row < 0) return;
+        if (row < 0) {
+            return;
+        }
         selectedId = Integer.parseInt(model.getValueAt(row, 0).toString());
         for (KhuyenMai km : service.getAll()) {
             if (km.getId() == selectedId) {
-                txtMa.setText(km.getMaKhuyenMai()); txtTen.setText(km.getTenKhuyenMai());
+                txtMa.setText(km.getMaKhuyenMai());
+                txtTen.setText(km.getTenKhuyenMai());
                 cboLoai.setSelectedItem(hienThiLoaiGiam(km.getLoaiGiam()));
                 txtGiaTri.setText(km.getGiaTriGiam().stripTrailingZeros().toPlainString());
                 txtToiThieu.setText(km.getHoaDonToiThieu() == null ? "0" : km.getHoaDonToiThieu().stripTrailingZeros().toPlainString());
@@ -351,17 +417,53 @@ public class KhuyenMaiView extends JFrame {
                 .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
     }
 
+    private String taoMaKhuyenMaiMoi() {
+        int soLonNhat = 0;
+        java.util.Set<String> maDaDung = new java.util.HashSet<>();
+        for (KhuyenMai km : service.getAll()) {
+            if (km == null || km.getMaKhuyenMai() == null) {
+                continue;
+            }
+            String ma = km.getMaKhuyenMai().trim().toUpperCase();
+            maDaDung.add(ma);
+            if (ma.matches("^KM\\d+$")) {
+                try {
+                    int so = Integer.parseInt(ma.substring(2));
+                    soLonNhat = Math.max(soLonNhat, so);
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+
+        String maMoi;
+        do {
+            soLonNhat++;
+            maMoi = String.format("KM%03d", soLonNhat);
+        } while (maDaDung.contains(maMoi));
+        return maMoi;
+    }
+
     private void resetForm() {
         selectedId = -1;
-        txtMa.setText(""); txtTen.setText(""); txtGiaTri.setText(""); txtToiThieu.setText("0");
-        txtBatDau.setText(ngayBatDauMacDinh()); txtKetThuc.setText(ngayKetThucMacDinh()); txtGioiHan.setText("");
-        cboLoai.setSelectedIndex(0); cboTrangThai.setSelectedIndex(0);
+        txtMa.setText(taoMaKhuyenMaiMoi());
+        txtTen.setText("");
+        txtGiaTri.setText("");
+        txtToiThieu.setText("0");
+        txtBatDau.setText(ngayBatDauMacDinh());
+        txtKetThuc.setText(ngayKetThucMacDinh());
+        txtGioiHan.setText("");
+        cboLoai.setSelectedIndex(0);
+        cboTrangThai.setSelectedIndex(0);
         table.clearSelection();
     }
 
     private String hienThiLoaiGiam(String loai) {
-        if ("PHAN_TRAM".equalsIgnoreCase(loai)) return "Phần trăm";
-        if ("TIEN_MAT".equalsIgnoreCase(loai)) return "Tiền mặt";
+        if ("PHAN_TRAM".equalsIgnoreCase(loai)) {
+            return "Phần trăm";
+        }
+        if ("TIEN_MAT".equalsIgnoreCase(loai)) {
+            return "Tiền mặt";
+        }
         return loai == null ? "" : loai;
     }
 

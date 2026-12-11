@@ -278,6 +278,11 @@ public class SanPhamView extends JFrame {
                     return;
                 }
 
+                if (gia.signum() < 0) {
+                    JOptionPane.showMessageDialog(this, "Giá sản phẩm không được âm.", "Giá không hợp lệ", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
                 DanhMuc dm = listDanhMuc.get(indexDanhMuc);
 
                 SanPham sp = new SanPham();
@@ -342,6 +347,11 @@ public class SanPhamView extends JFrame {
                     gia = new java.math.BigDecimal(giaStr);
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(this, "Giá phải là số!");
+                    return;
+                }
+
+                if (gia.signum() < 0) {
+                    JOptionPane.showMessageDialog(this, "Giá sản phẩm không được âm.", "Giá không hợp lệ", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
